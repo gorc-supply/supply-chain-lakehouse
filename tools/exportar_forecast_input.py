@@ -1,7 +1,7 @@
 """Exporta o mart_forecast_input para Parquet numa pasta local FORA do repositório, para o Forecast Lab.
 
-Usa o conector SQL oficial do Databricks para Python (databricks-sql-connector) com OAuth U2M (login no navegador,
-token em cache) e baixa em Arrow, uma loja por vez (partição loja_id=...), para não estourar memória nem a cota.
+Usa o conector SQL oficial do Databricks para Python (databricks-sql-connector), autenticado com o login OAuth U2M
+da Databricks CLI (via databricks-sdk) e baixa em Arrow, uma loja por vez (partição loja_id=...), para não estourar memória nem a cota.
 
 Uso:
   python tools/exportar_forecast_input.py                         todas as lojas do recorte
@@ -19,7 +19,12 @@ import sys
 import time
 from pathlib import Path
 
-import pyarrow.parquet as pq
+import pyarrow as pa
+
+try:  # o Smart App Control do Windows pode bloquear a DLL de Parquet do pyarrow (ver docs/sql-explicado/mart_forecast_input.md)
+    import pyarrow.parquet as pq
+except ImportError as erro:  # noqa: F841
+    pq = None
 from databricks import sql
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -48,8 +53,16 @@ def main() -> int:
     destino.mkdir(parents=True, exist_ok=True)
 
     ambiente.preparar()
+    # Reaproveita o login OAuth da Databricks CLI (perfil supply-chain-lakehouse) pelo databricks-sdk; com
+    # DATABRICKS_TOKEN definido (CI), usa o token.
+    if os.environ.get("DATABRICKS_TOKEN"):
+        credenciais = {"access_token": os.environ["DATABRICKS_TOKEN"]}
+    else:
+        from databricks.sdk.core import Config
+        cfg = Config(profile=os.environ.get("DATABRICKS_CONFIG_PROFILE", "supply-chain-lakehouse"))
+        credenciais = {"credentials_provider": lambda: cfg.authenticate}
     with sql.connect(server_hostname=os.environ["DATABRICKS_HOST"], http_path=os.environ["DATABRICKS_HTTP_PATH"],
-                     auth_type="databricks-oauth") as con, con.cursor() as cur:
+                     **credenciais) as con, con.cursor() as cur:
         lojas = a.lojas
         if not lojas:
             cur.execute(f"SELECT DISTINCT loja_id FROM {TABELA} ORDER BY loja_id")
@@ -68,7 +81,12 @@ def main() -> int:
             tabela = cur.fetchall_arrow()
             pasta = destino / f"loja_id={loja}"
             pasta.mkdir(parents=True, exist_ok=True)
-            pq.write_table(tabela.drop(["loja_id"]), pasta / "parte-0.parquet", compression="zstd")
+            if pq is not None:
+                pq.write_table(tabela.drop(["loja_id"]), pasta / "parte-0.parquet", compression="zstd")
+            else:
+                with pa.OSFile(str(pasta / "parte-0.arrow"), "wb") as f, pa.ipc.new_file(f, tabela.schema) as wr:
+                    wr.write_table(tabela)
+                print("  aviso: pyarrow sem suporte a Parquet neste PC; gravei Arrow IPC (.arrow)")
             total += tabela.num_rows
             print(f"{loja}: {tabela.num_rows:,} linhas em {time.time() - inicio:.0f}s")
     print(f"total: {total:,} linhas em {destino}")
