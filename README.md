@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/gorc-supply/supply-chain-lakehouse/actions/workflows/ci.yml/badge.svg)](https://github.com/gorc-supply/supply-chain-lakehouse/actions/workflows/ci.yml)
 [![dbt docs](https://img.shields.io/badge/dbt%20docs-GitHub%20Pages-FF694B)](https://gorc-supply.github.io/supply-chain-lakehouse/)
+[![Portfólio](https://img.shields.io/badge/portf%C3%B3lio-gorc--supply.github.io-C9A96E)](https://gorc-supply.github.io/dados.html)
 
 > **In English.** Demand-planning analytics on the M5 dataset (Walmart daily unit sales: 30,490 item-store series,
 > 3 states, 2011–2016), built end to end at zero cost on Databricks Free Edition. Raw CSVs land in a Unity Catalog
@@ -202,9 +203,10 @@ Outros prints: [volume com os arquivos](images/01-volume-m5.png) · [tabelas raw
 
 - **Forecast Lab:** ler o `mart_forecast_input` ([contrato](docs/contrato-forecast-lab.md)), escolher o método por classe de
   Syntetos-Boylan e comparar com as linhas de base ingênuas do exercício 30.
-- Atualizar o card do projeto no meu site e publicar os posts de [`docs/portfolio/`](docs/portfolio/).
+- Publicar os posts de [`docs/portfolio/`](docs/portfolio/). O projeto já está no meu portfólio, em
+  [gorc-supply.github.io](https://gorc-supply.github.io/dados.html) (português, inglês e espanhol).
 - Se a cota permitir, um job agendado na Free Edition para o build, no lugar do dbt local.
 
 ---
 
-Gabriel Cunha · [github.com/gorc-supply](https://github.com/gorc-supply) · Dados: M5 Forecasting – Accuracy (Kaggle, Walmart).
+Gabriel Cunha · [portfólio](https://gorc-supply.github.io/) · [github.com/gorc-supply](https://github.com/gorc-supply) · Dados: M5 Forecasting – Accuracy (Kaggle, Walmart).

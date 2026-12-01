@@ -63,9 +63,11 @@
 
 1. **Verificação pelo LinkedIn na Free Edition** (opcional, ≈ 3 min). Não foi preciso: nenhuma execução bateu na cota.
    Vale fazer se você for usar mais o workspace (o botão "Verify identity" fica no topo).
-2. **Publicar o portfólio** (≈ 15 min): revisar o README no GitHub, postar [o post em português](docs/portfolio/post-linkedin-pt.md)
-   (ou [em inglês](docs/portfolio/post-linkedin-en.md)) com o print 12 ou o vídeo, e atualizar o card no seu site com
-   [card-site-pt.md](docs/portfolio/card-site-pt.md) / [card-site-en.md](docs/portfolio/card-site-en.md) (outro prompt).
+2. **Publicar os posts** (≈ 10 min): revisar o README no GitHub e postar [o post em português](docs/portfolio/post-linkedin-pt.md)
+   (ou [em inglês](docs/portfolio/post-linkedin-en.md)) com o print 12 ou o vídeo.
+   ~~Atualizar o card no site~~ **concluído em 01/12/2026**: o projeto está em
+   [gorc-supply.github.io/dados.html](https://gorc-supply.github.io/dados.html), em PT, EN e ES, como primeiro projeto do
+   tema "Análise de dados e BI", que passou a ser o primeiro tema da página inicial.
 3. **Conta inativa** (lembrete): a Free Edition pode apagar contas sem uso por muito tempo. Se acontecer, o README tem o
    passo a passo para recarregar (≈ 40 min, a maior parte no download do Kaggle).
 4. **Estudo** (contínuo): começar por [estudo/README.md](estudo/README.md) e marcar em [estudo/progresso.md](estudo/progresso.md).
