@@ -67,7 +67,10 @@ jobs:
 
       - name: dbt build no schema m5_ci
         working-directory: dbt
-        run: dbt build --full-refresh --vars "{m5_lojas: ${{ inputs.lojas }}}"
+        env:
+          LOJAS: ${{ inputs.lojas }}
+        run: |
+          dbt build --full-refresh --vars "{m5_lojas: $LOJAS}"
 
       - name: Resumo
         if: always()
