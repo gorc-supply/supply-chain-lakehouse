@@ -1,0 +1,22 @@
+/// Categorias de produto, derivadas de dim_item.
+table Categorias
+	lineageTag: f7c1063d-a4fa-5888-baf4-9e84ad64c3a2
+
+	column categoria_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria_id
+		lineageTag: da769612-7110-55c5-9733-94dbc1c68308
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Categorias = m
+		mode: import
+		source =
+				let
+				    Tabela = FonteMarts{[Name = "dim_item", Kind = "Table"]}[Data],
+				    Resultado = Table.Distinct(Table.SelectColumns(Tabela, {"categoria_id"}))
+				in
+				    Resultado
+
+	annotation PBI_ResultType = Table

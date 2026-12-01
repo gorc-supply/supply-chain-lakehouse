@@ -1,0 +1,152 @@
+/// Uplift de cada dia com evento contra a linha de base (mart_uplift_eventos).
+table Eventos
+	lineageTag: e2cd6273-fadb-59ba-a14e-d101c8febd2e
+
+	/// Uplift médio dos dias com evento contra o mesmo dia da semana nas 4 semanas anteriores sem evento.
+	measure 'Uplift médio' = AVERAGE ( 'Eventos'[uplift_pct] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Eventos
+		lineageTag: 12765f89-ed08-5b09-a6c0-207bc2f12455
+
+	/// Uplift médio só dos 8 eventos que mais aumentam e dos 8 que mais derrubam a venda; os do meio ficam em branco.
+	measure 'Uplift (8 maiores e 8 menores)' =
+			VAR posicao = RANKX ( ALLSELECTED ( 'Eventos'[evento_nome] ), [Uplift médio], , DESC )
+			VAR total = COUNTROWS ( ALLSELECTED ( 'Eventos'[evento_nome] ) )
+			RETURN IF ( posicao <= 8 || posicao > total - 8, [Uplift médio] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Eventos
+		lineageTag: db94ff87-16a8-5792-8c0a-cf6cf85d547a
+
+	/// Dias com evento × estado × categoria.
+	measure 'Ocorrências' = COUNTROWS ( 'Eventos' )
+		formatString: #,0
+		displayFolder: Eventos
+		lineageTag: 571deee5-939b-5eaa-beb1-b5f95c3eacc0
+
+	column estado_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estado_id
+		lineageTag: 06e17516-0e74-5b59-983d-237e44957a6e
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria_id
+		lineageTag: db7b218a-187e-5914-84eb-373bce635b3c
+
+		annotation SummarizationSetBy = Automatic
+
+	column data
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: data
+		lineageTag: 9829e666-ddc5-5208-8e50-6382a1ad76ca
+
+		annotation SummarizationSetBy = Automatic
+
+	column ano
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ano
+		lineageTag: 6d101f51-541d-538f-bead-135616fb4a20
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia_semana_nome
+		dataType: string
+		summarizeBy: none
+		sourceColumn: dia_semana_nome
+		lineageTag: a34ceaa6-848c-51df-8da1-8ec53afb83f7
+
+		annotation SummarizationSetBy = Automatic
+
+	column evento_nome
+		dataType: string
+		summarizeBy: none
+		sourceColumn: evento_nome
+		lineageTag: 346e057a-5203-5dad-a24f-bcd5651ff477
+
+		annotation SummarizationSetBy = Automatic
+
+	column evento_tipo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: evento_tipo
+		lineageTag: 2c2134d9-7f0f-5e3b-9c0a-925bb2dbc32c
+
+		annotation SummarizationSetBy = Automatic
+
+	column evento_nome_secundario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: evento_nome_secundario
+		lineageTag: a377b6cb-4656-5c4a-9a19-42fc77396bdb
+
+		annotation SummarizationSetBy = Automatic
+
+	column snap_ativo
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: snap_ativo
+		lineageTag: d3a50e05-0a92-59b3-a798-29cd6ff89c22
+
+		annotation SummarizationSetBy = Automatic
+
+	column loja_fechada
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: loja_fechada
+		lineageTag: e842c2a2-4da8-5e5c-9432-073351087ff2
+
+		annotation SummarizationSetBy = Automatic
+
+	column unidades
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: unidades
+		lineageTag: be9e8a76-e5d0-5b5f-aa76-c0d3281a6a2e
+
+		annotation SummarizationSetBy = Automatic
+
+	column unidades_base
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: unidades_base
+		lineageTag: 9d3ba910-ab2c-5a35-9a9b-e51bcfae5734
+
+		annotation SummarizationSetBy = Automatic
+
+	column dias_na_base
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dias_na_base
+		lineageTag: 5892990f-68f5-54ff-80f5-d950db8a3835
+
+		annotation SummarizationSetBy = Automatic
+
+	column uplift_pct
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: uplift_pct
+		lineageTag: 4d74a425-80c8-5edd-9288-93d17c63f12a
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Eventos = m
+		mode: import
+		source =
+				let
+				    Tabela = FonteMarts{[Name = "mart_uplift_eventos", Kind = "Table"]}[Data]
+				in
+				    Tabela
+
+	annotation PBI_ResultType = Table

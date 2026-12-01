@@ -1,6 +1,6 @@
 # Verificação dos prints
 
-Gerado por `tools/screenshots/verify.py` em 01/12/2026 11:42. Duas camadas: máscara no DOM antes do print (GUID, e-mail, tenant, host e ID do workspace) e OCR depois (Tesseract `por+eng`). Além disso, cada imagem foi aberta e conferida a olho.
+Gerado por `tools/screenshots/verify.py` em 01/12/2026 12:43. Duas camadas: máscara no DOM antes do print (GUID, e-mail, tenant, host e ID do workspace) e OCR depois (Tesseract `por+eng`). Além disso, cada imagem foi aberta e conferida a olho.
 
 | Print | Tamanho | OCR (dados sensíveis) |
 |---|---|---|
@@ -11,3 +11,6 @@ Gerado por `tools/screenshots/verify.py` em 01/12/2026 11:42. Duas camadas: más
 | [06-dbt-docs-modelo.png](06-dbt-docs-modelo.png) | 112 KB | OK |
 | [07-uc-lineage.png](07-uc-lineage.png) | 137 KB | OK |
 | [08-query-profile.png](08-query-profile.png) | 229 KB | OK |
+| [11-pbi-visao-executiva.png](11-pbi-visao-executiva.png) | 201 KB | OK |
+| [12-pbi-abc-xyz-intermitencia.png](12-pbi-abc-xyz-intermitencia.png) | 395 KB | OK |
+| [13-pbi-eventos-preco.png](13-pbi-eventos-preco.png) | 231 KB | OK |

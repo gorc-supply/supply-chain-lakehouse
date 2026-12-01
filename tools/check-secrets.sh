@@ -77,6 +77,14 @@ if { git ls-files; git diff --cached --name-only; } | sort -u | grep -iE \
   echo "ALERTA: arquivo proibido rastreado (ver acima)"; found=1
 fi
 
+# PBIP: host/HTTP path reais nos parâmetros do Power Query (tools/pbip-sanitize.ps1 -Modo verificar)
+if [[ -d powerbi ]]; then
+  PS=$(command -v pwsh || command -v powershell.exe || true)
+  if [[ -n "$PS" ]]; then
+    "$PS" -NoProfile -ExecutionPolicy Bypass -File tools/pbip-sanitize.ps1 -Modo verificar >/dev/null 2>&1       || { echo "ALERTA: PBIP com valor real (rode tools/pbip-sanitize.ps1 -Modo sanitizar)"; found=1; }
+  fi
+fi
+
 # E-mail dos commits: só o noreply do GitHub
 if git rev-parse -q --verify HEAD >/dev/null; then
   ruins=$(git log --all --format='%ae%n%ce' | sort -u | grep -vE 'users\.noreply\.github\.com$|^noreply@github\.com$' || true)

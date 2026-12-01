@@ -1,0 +1,30 @@
+/// Estados do recorte, derivados de dim_loja.
+table Estados
+	lineageTag: 3060b034-3b6c-5087-bcfc-2d767c0fb300
+
+	column estado_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estado_id
+		lineageTag: 603d92c7-41f4-5aff-8a8e-6db944878746
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado_nome
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estado_nome
+		lineageTag: 4cc39742-b50b-5fb0-b70b-ac859269d076
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Estados = m
+		mode: import
+		source =
+				let
+				    Tabela = FonteMarts{[Name = "dim_loja", Kind = "Table"]}[Data],
+				    Resultado = Table.Distinct(Table.SelectColumns(Tabela, {"estado_id", "estado_nome"}))
+				in
+				    Resultado
+
+	annotation PBI_ResultType = Table

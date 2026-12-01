@@ -1,0 +1,168 @@
+/// Mudanças de preço de 5% ou mais e o volume antes e depois (mart_preco_volume).
+table 'Preço e volume'
+	lineageTag: 87a4b870-2bdd-56a6-974d-11e868aa5170
+
+	/// Semanas em que o preço mudou 5% ou mais.
+	measure 'Mudanças de preço' = COUNTROWS ( 'Preço e volume' )
+		formatString: #,0
+		displayFolder: Preço
+		lineageTag: b04b6d54-f0a3-520a-b9e4-794c4bf0abf4
+
+	/// Mediana da elasticidade de arco aproximada. Correlação, não causa.
+	measure 'Elasticidade mediana' = MEDIAN ( 'Preço e volume'[elasticidade_arco] )
+		formatString: 0.00
+		displayFolder: Preço
+		lineageTag: 9438d5f0-cca8-5336-851b-858749f991f6
+
+	/// Mediana da variação do volume semanal (4 semanas depois contra 4 antes).
+	measure 'Variação de volume mediana' = MEDIAN ( 'Preço e volume'[variacao_volume_pct] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Preço
+		lineageTag: d748c9ea-869e-5632-a8be-c8901707cff5
+
+	column serie_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: serie_id
+		lineageTag: cdfd8e50-dd4c-5216-80d3-630164d79342
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: item_id
+		lineageTag: 0d4a0f9d-027b-52ba-b2ae-f06cd99cdc4d
+
+		annotation SummarizationSetBy = Automatic
+
+	column departamento_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: departamento_id
+		lineageTag: af312e37-6691-5bc8-8130-cbeab46e2360
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria_id
+		lineageTag: b6b2556a-e046-59c7-a2ef-fa0f2c82f261
+
+		annotation SummarizationSetBy = Automatic
+
+	column loja_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: loja_id
+		lineageTag: 630f3572-a849-5ebe-be49-09403ba206e2
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estado_id
+		lineageTag: b96d0de7-51ee-5ff9-884e-21b27acb5e24
+
+		annotation SummarizationSetBy = Automatic
+
+	column semana_mudanca
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: semana_mudanca
+		lineageTag: 26bc2717-b8e5-53bb-9064-34b60962bb4d
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_mudanca
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: data_mudanca
+		lineageTag: 4cdbf1a1-e59b-5c9b-8d2a-c0c9be64fc82
+
+		annotation SummarizationSetBy = Automatic
+
+	column preco_antes
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: preco_antes
+		lineageTag: b92c30e1-9465-5e73-a3ac-82f71688a046
+
+		annotation SummarizationSetBy = Automatic
+
+	column preco_depois
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: preco_depois
+		lineageTag: 1af49d2f-eaad-56c3-9638-90eae2dd6b7b
+
+		annotation SummarizationSetBy = Automatic
+
+	column variacao_preco_pct
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: variacao_preco_pct
+		lineageTag: 5b5d30bc-774a-55e6-b214-6b3c3d1e743e
+
+		annotation SummarizationSetBy = Automatic
+
+	column direcao_preco
+		dataType: string
+		summarizeBy: none
+		sourceColumn: direcao_preco
+		lineageTag: dbdab7a0-d646-5c03-ad0f-57851cb3329a
+
+		annotation SummarizationSetBy = Automatic
+
+	column media_unidades_antes
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: media_unidades_antes
+		lineageTag: 8b5256fd-0de8-51c3-9b31-32602e87826d
+
+		annotation SummarizationSetBy = Automatic
+
+	column media_unidades_depois
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: media_unidades_depois
+		lineageTag: d1685b04-32e9-56ff-be5a-6f21696332b3
+
+		annotation SummarizationSetBy = Automatic
+
+	column variacao_volume_pct
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: variacao_volume_pct
+		lineageTag: 018e3df6-7f36-53ed-8c04-99a0619ba7b1
+
+		annotation SummarizationSetBy = Automatic
+
+	column elasticidade_arco
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: elasticidade_arco
+		lineageTag: e60b5f07-6bc9-5c1f-afaa-b2f2b0d5723d
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Preço e volume' = m
+		mode: import
+		source =
+				let
+				    Tabela = FonteMarts{[Name = "mart_preco_volume", Kind = "Table"]}[Data]
+				in
+				    Tabela
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,159 @@
+/// Demanda semanal por loja e categoria (mart_demanda_semanal_categoria).
+table 'Demanda semanal'
+	lineageTag: 143a81b6-096a-52f6-a765-a1dbf214fbe3
+
+	/// Unidades vendidas no contexto do filtro.
+	measure 'Unidades vendidas' = SUM ( 'Demanda semanal'[unidades] )
+		formatString: #,0
+		displayFolder: Demanda
+		lineageTag: e619ef99-3641-5624-93d3-c4f8d8e02526
+
+	/// Receita (unidades × preço da semana), em dólares.
+	measure 'Receita total' = SUM ( 'Demanda semanal'[receita] )
+		formatString: \$#,0
+		displayFolder: Demanda
+		lineageTag: 148c65fb-3eed-57e4-88c9-ecb2793878df
+
+	/// Soma das médias móveis de 4 semanas de cada loja e categoria (média móvel calculada no SQL).
+	measure 'Unidades (média móvel 4s)' = SUM ( 'Demanda semanal'[media_movel_4s] )
+		formatString: #,0
+		displayFolder: Demanda
+		lineageTag: 892a92e5-819b-56c3-96a4-1b5c32e774dc
+
+	/// Unidades contra as mesmas semanas 52 semanas antes, só nas semanas que têm ano anterior.
+	measure 'Variação contra o ano anterior' =
+			VAR base = SUM ( 'Demanda semanal'[unidades_ano_anterior] )
+			VAR atual = SUMX ( FILTER ( 'Demanda semanal', NOT ISBLANK ( 'Demanda semanal'[unidades_ano_anterior] ) ), 'Demanda semanal'[unidades] )
+			RETURN DIVIDE ( atual - base, base )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Demanda
+		lineageTag: 312eb222-677d-5971-bd77-741e0d9f8e0f
+
+	/// Lojas com venda no contexto.
+	measure 'Lojas ativas' = DISTINCTCOUNT ( 'Demanda semanal'[loja_id] )
+		formatString: 0
+		displayFolder: Demanda
+		lineageTag: 41c60c21-dce4-51f5-913d-804e488a2ef5
+
+	column loja_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: loja_id
+		lineageTag: 4a897765-d7fc-593d-98dd-d676b4cd773f
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estado_id
+		lineageTag: e426a67a-8529-5aab-a0de-8f80a9fc706d
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria_id
+		lineageTag: 90f0f802-bc30-5a0a-b803-4052633211c7
+
+		annotation SummarizationSetBy = Automatic
+
+	column semana_walmart
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: semana_walmart
+		lineageTag: d467cf32-ce3a-558d-80a2-c138692e225d
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_inicio_semana
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: data_inicio_semana
+		lineageTag: 06f2802a-5b04-5623-b4a4-dcf330060896
+
+		annotation SummarizationSetBy = Automatic
+
+	column semana_completa
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: semana_completa
+		lineageTag: f7dd0c06-0110-531d-932b-d0d6460c9b61
+
+		annotation SummarizationSetBy = Automatic
+
+	column unidades
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: unidades
+		lineageTag: c5189549-b740-5949-be8a-05c0c1a194dc
+
+		annotation SummarizationSetBy = Automatic
+
+	column receita
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: receita
+		lineageTag: 43eefd0d-85ae-581f-8c53-a2062f1efe28
+
+		annotation SummarizationSetBy = Automatic
+
+	column series_ativas
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: series_ativas
+		lineageTag: a1f4e668-fe50-5a64-be29-d7df7b73222b
+
+		annotation SummarizationSetBy = Automatic
+
+	column media_movel_4s
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: media_movel_4s
+		lineageTag: f9f02e6a-b727-50e8-ad45-9eb5973aed44
+
+		annotation SummarizationSetBy = Automatic
+
+	column media_movel_13s
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: media_movel_13s
+		lineageTag: ccc19df1-7251-56f8-8f2c-4937a15cd031
+
+		annotation SummarizationSetBy = Automatic
+
+	column unidades_ano_anterior
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: unidades_ano_anterior
+		lineageTag: 8e18f49a-87a7-5c24-b7be-b36ea0e402b0
+
+		annotation SummarizationSetBy = Automatic
+
+	column variacao_ano_pct
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: variacao_ano_pct
+		lineageTag: 19c6e397-dfe4-52d3-b4f6-25068560badf
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Demanda semanal' = m
+		mode: import
+		source =
+				let
+				    Tabela = FonteMarts{[Name = "mart_demanda_semanal_categoria", Kind = "Table"]}[Data]
+				in
+				    Tabela
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,151 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "m_abc_xyz",
+  "position": {
+    "x": 24,
+    "y": 96,
+    "z": 1,
+    "width": 420,
+    "height": 250,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ABC XYZ"
+                    }
+                  },
+                  "Property": "classe_abc"
+                }
+              },
+              "queryRef": "ABC XYZ.classe_abc",
+              "nativeQueryRef": "classe_abc"
+            }
+          ]
+        },
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ABC XYZ"
+                    }
+                  },
+                  "Property": "classe_xyz"
+                }
+              },
+              "queryRef": "ABC XYZ.classe_xyz",
+              "nativeQueryRef": "classe_xyz"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ABC XYZ"
+                    }
+                  },
+                  "Property": "% do valor"
+                }
+              },
+              "queryRef": "ABC XYZ.% do valor",
+              "nativeQueryRef": "% do valor"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ABC XYZ"
+                    }
+                  },
+                  "Property": "Séries"
+                }
+              },
+              "queryRef": "ABC XYZ.Séries",
+              "nativeQueryRef": "Séries"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Matriz ABC × XYZ: fatia do valor e número de séries'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "subTotals": [
+        {
+          "properties": {
+            "columnSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

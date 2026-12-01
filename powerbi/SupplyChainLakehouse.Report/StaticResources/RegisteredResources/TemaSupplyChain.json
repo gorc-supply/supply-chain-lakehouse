@@ -1,0 +1,31 @@
+{
+  "name": "Supply Chain Lakehouse",
+  "dataColors": ["#1F4E79", "#E07A1F", "#3B8B7A", "#8C6BB1", "#C44E52", "#6C8EBF", "#B8860B", "#5B6B7F"],
+  "foreground": "#1B2A41",
+  "foregroundNeutralSecondary": "#5B6B7F",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F3F6FA",
+  "tableAccent": "#1F4E79",
+  "good": "#3B8B7A",
+  "neutral": "#B8860B",
+  "bad": "#C44E52",
+  "maximum": "#1F4E79",
+  "center": "#DCE6F2",
+  "minimum": "#FFFFFF",
+  "textClasses": {
+    "title": {"fontFace": "Segoe UI Semibold", "fontSize": 11, "color": "#1B2A41"},
+    "label": {"fontFace": "Segoe UI", "fontSize": 9, "color": "#5B6B7F"},
+    "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 22, "color": "#1B2A41"},
+    "header": {"fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#1B2A41"}
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "border": [{"show": false}],
+        "dropShadow": [{"show": false}],
+        "background": [{"show": true, "transparency": 0}]
+      }
+    },
+    "page": {"*": {"background": [{"color": {"solid": {"color": "#FFFFFF"}}, "transparency": 0}]}}
+  }
+}

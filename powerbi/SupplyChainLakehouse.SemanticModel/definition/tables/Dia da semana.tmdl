@@ -1,0 +1,98 @@
+/// Índice de dia da semana por estado e categoria.
+table 'Dia da semana'
+	lineageTag: 15e26295-91cd-5844-a22a-a79cb97ba5f4
+
+	/// Média do índice de dia da semana (1,00 = dia médio).
+	measure 'Índice do dia da semana' = AVERAGE ( 'Dia da semana'[indice_dia_semana] )
+		formatString: 0.00
+		displayFolder: Sazonalidade
+		lineageTag: db1c366e-1163-5723-8bbd-1c6b6b00fefd
+
+	column estado_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estado_id
+		lineageTag: 00ee5956-56db-514a-95cb-e9cdde92f268
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria_id
+		lineageTag: 77741468-77fc-585d-87bb-909abd534463
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia_semana_nome
+		dataType: string
+		summarizeBy: none
+		sortByColumn: ordem_dia_semana
+		sourceColumn: dia_semana_nome
+		lineageTag: d225c0af-bf82-5869-bcc6-922c848772e9
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem_dia_semana
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ordem_dia_semana
+		lineageTag: 213a29eb-37d4-5a53-a7db-4e7e8cdc8f00
+
+		annotation SummarizationSetBy = Automatic
+
+	column dias_observados
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dias_observados
+		lineageTag: 8f368c0c-e147-53e7-aea8-7dd2c1a8af1b
+
+		annotation SummarizationSetBy = Automatic
+
+	column media_unidades_dia_semana
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: media_unidades_dia_semana
+		lineageTag: 9226052d-d7c7-57cf-8994-5775d2c09fd1
+
+		annotation SummarizationSetBy = Automatic
+
+	column media_unidades_geral
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: media_unidades_geral
+		lineageTag: de4e1c01-3b20-5302-b16e-85d8237a3ca9
+
+		annotation SummarizationSetBy = Automatic
+
+	column indice_dia_semana
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: indice_dia_semana
+		lineageTag: 3d571e25-d994-52bd-93ef-04102e58e556
+
+		annotation SummarizationSetBy = Automatic
+
+	column ranking_dia_semana
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ranking_dia_semana
+		lineageTag: 2f67e40a-b3b9-545a-bde1-28489bab3556
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dia da semana' = m
+		mode: import
+		source =
+				let
+				    Tabela = FonteMarts{[Name = "mart_sazonalidade_dia_semana", Kind = "Table"]}[Data]
+				in
+				    Tabela
+
+	annotation PBI_ResultType = Table

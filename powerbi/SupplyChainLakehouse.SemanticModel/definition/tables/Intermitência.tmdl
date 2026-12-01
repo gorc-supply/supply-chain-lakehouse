@@ -1,0 +1,207 @@
+/// Classificação de Syntetos-Boylan por série (mart_intermitencia).
+table 'Intermitência'
+	lineageTag: 1c0a28bb-45e7-51b0-92f3-6b8304d80d1e
+
+	/// Séries em cada classe de Syntetos-Boylan calculada no grão diário.
+	measure 'Séries no grão diário' =
+			VAR classe = SELECTEDVALUE ( 'Classes de demanda'[classe] )
+			RETURN CALCULATE ( COUNTROWS ( 'Intermitência' ), 'Intermitência'[classe_sb_diaria] = classe )
+		formatString: #,0
+		displayFolder: Intermitência
+		lineageTag: d4c2e479-8aab-540a-83f6-4a7aba1a64fe
+
+	/// Séries em cada classe de Syntetos-Boylan no grão semanal.
+	measure 'Séries no grão semanal' =
+			VAR classe = SELECTEDVALUE ( 'Classes de demanda'[classe] )
+			RETURN CALCULATE ( COUNTROWS ( 'Intermitência' ), 'Intermitência'[classe_sb_semanal] = classe )
+		formatString: #,0
+		displayFolder: Intermitência
+		lineageTag: e2badc1b-6d65-521b-968b-3aa3ff8a1823
+
+	/// Fatia das séries em cada classe, grão diário.
+	measure '% no grão diário' = DIVIDE ( [Séries no grão diário], COUNTROWS ( 'Intermitência' ) )
+		formatString: 0.0%
+		displayFolder: Intermitência
+		lineageTag: b5f0d458-c8c5-5f84-af9d-2170d39c8ad4
+
+	/// Fatia das séries em cada classe, grão semanal.
+	measure '% no grão semanal' = DIVIDE ( [Séries no grão semanal], COUNTROWS ( 'Intermitência' ) )
+		formatString: 0.0%
+		displayFolder: Intermitência
+		lineageTag: 3b320cd8-2d22-5ef0-a4ff-6dcce9d562a8
+
+	/// Intervalo médio entre vendas, em dias.
+	measure 'ADI médio' = AVERAGE ( 'Intermitência'[adi_diario] )
+		formatString: 0.00
+		displayFolder: Intermitência
+		lineageTag: 0ec395b3-7e21-539f-ba0c-afd7393a4bea
+
+	/// CV² médio dos tamanhos de venda não nulos.
+	measure 'CV² médio' = AVERAGE ( 'Intermitência'[cv2_diario] )
+		formatString: 0.00
+		displayFolder: Intermitência
+		lineageTag: 6f81e0e4-c337-5cec-b9ec-831c3e07ebd9
+
+	column serie_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: serie_id
+		lineageTag: f5698c01-7314-5c77-b70c-1dcc03915ca5
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: item_id
+		lineageTag: 53bbb5f7-06ac-58d2-8ac5-9f5d72ca2eae
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria_id
+		lineageTag: b4a5dd8b-dbba-5a69-add5-ea35755256df
+
+		annotation SummarizationSetBy = Automatic
+
+	column loja_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: loja_id
+		lineageTag: f958e2e5-0d0a-57fc-b718-09bfbd64ad3d
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_primeira_venda
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: data_primeira_venda
+		lineageTag: 70872aa0-c2c6-5b4d-b31b-0a3d74530f61
+
+		annotation SummarizationSetBy = Automatic
+
+	column dias_desde_primeira_venda
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dias_desde_primeira_venda
+		lineageTag: 8c92ce74-cede-5556-9975-bf10d5222e62
+
+		annotation SummarizationSetBy = Automatic
+
+	column dias_com_venda
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dias_com_venda
+		lineageTag: a95aae60-0bd2-5d5a-8af4-1692ca6bbc51
+
+		annotation SummarizationSetBy = Automatic
+
+	column pct_dias_com_venda
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: pct_dias_com_venda
+		lineageTag: 6ef143cb-dfde-58f2-a501-f63d45101ef2
+
+		annotation SummarizationSetBy = Automatic
+
+	column unidades_total
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: unidades_total
+		lineageTag: 246feef3-a3ba-5fef-a6ce-08c4a0f98555
+
+		annotation SummarizationSetBy = Automatic
+
+	column media_unidades_nao_nulas
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: media_unidades_nao_nulas
+		lineageTag: b303bbb7-eee2-54a8-a8f9-2987708ac7f4
+
+		annotation SummarizationSetBy = Automatic
+
+	column adi_diario
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: adi_diario
+		lineageTag: dc90ad7f-73f5-53e8-8d58-477cd8178fc8
+
+		annotation SummarizationSetBy = Automatic
+
+	column cv2_diario
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: cv2_diario
+		lineageTag: 9d6c10c3-4ac2-5846-bd2f-c44bd78fbb15
+
+		annotation SummarizationSetBy = Automatic
+
+	column classe_sb_diaria
+		dataType: string
+		summarizeBy: none
+		sourceColumn: classe_sb_diaria
+		lineageTag: 971182b1-d2a0-5fbc-b8af-0145e2be3049
+
+		annotation SummarizationSetBy = Automatic
+
+	column adi_semanal
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: adi_semanal
+		lineageTag: 894fe097-3dc5-58d9-98e0-f332a5b86f11
+
+		annotation SummarizationSetBy = Automatic
+
+	column cv2_semanal
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: cv2_semanal
+		lineageTag: e2e5619a-63cd-5b00-850b-d5100e2d959a
+
+		annotation SummarizationSetBy = Automatic
+
+	column classe_sb_semanal
+		dataType: string
+		summarizeBy: none
+		sourceColumn: classe_sb_semanal
+		lineageTag: 91521681-c47d-5d67-ac45-16c1224e62a6
+
+		annotation SummarizationSetBy = Automatic
+
+	column grao_classe_sb
+		dataType: string
+		summarizeBy: none
+		sourceColumn: grao_classe_sb
+		lineageTag: 21bd1d73-1492-58d8-ac4f-e56da5e8b0f0
+
+		annotation SummarizationSetBy = Automatic
+
+	column classe_sb
+		dataType: string
+		summarizeBy: none
+		sourceColumn: classe_sb
+		lineageTag: 6aae74a3-9ef4-5c50-ac55-be8d0e171775
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Intermitência' = m
+		mode: import
+		source =
+				let
+				    Tabela = FonteMarts{[Name = "mart_intermitencia", Kind = "Table"]}[Data]
+				in
+				    Tabela
+
+	annotation PBI_ResultType = Table

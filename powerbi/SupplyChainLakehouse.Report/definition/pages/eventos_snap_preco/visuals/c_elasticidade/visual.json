@@ -1,0 +1,122 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_elasticidade",
+  "position": {
+    "x": 556,
+    "y": 376,
+    "z": 3,
+    "width": 460,
+    "height": 300,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Preço e volume"
+                    }
+                  },
+                  "Property": "categoria_id"
+                }
+              },
+              "queryRef": "Preço e volume.categoria_id",
+              "nativeQueryRef": "categoria_id"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Preço e volume"
+                    }
+                  },
+                  "Property": "Elasticidade mediana"
+                }
+              },
+              "queryRef": "Preço e volume.Elasticidade mediana",
+              "nativeQueryRef": "Elasticidade mediana"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Preço e volume"
+                    }
+                  },
+                  "Property": "direcao_preco"
+                }
+              },
+              "queryRef": "Preço e volume.direcao_preco",
+              "nativeQueryRef": "direcao_preco"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Elasticidade mediana por categoria e direção do preço'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

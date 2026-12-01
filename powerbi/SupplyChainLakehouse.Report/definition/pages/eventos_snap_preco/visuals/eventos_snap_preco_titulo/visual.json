@@ -1,0 +1,49 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "eventos_snap_preco_titulo",
+  "position": {
+    "x": 24,
+    "y": 12,
+    "z": 1000,
+    "width": 1232,
+    "height": 74,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "SNAP soma 30% aos alimentos em Wisconsin; Thanksgiving tira 37% e o Natal zera as vendas",
+                    "textStyle": {
+                      "fontSize": "18pt",
+                      "fontWeight": "bold",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Eventos, SNAP e preço · uplift contra o mesmo dia da semana sem evento, efeito do SNAP e elasticidade aproximada",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5B6B7F"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {}
+  }
+}

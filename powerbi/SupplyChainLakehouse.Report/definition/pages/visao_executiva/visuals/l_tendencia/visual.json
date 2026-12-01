@@ -1,0 +1,122 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "l_tendencia",
+  "position": {
+    "x": 24,
+    "y": 196,
+    "z": 6,
+    "width": 820,
+    "height": 236,
+    "tabOrder": 6
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demanda semanal"
+                    }
+                  },
+                  "Property": "data_inicio_semana"
+                }
+              },
+              "queryRef": "Demanda semanal.data_inicio_semana",
+              "nativeQueryRef": "data_inicio_semana"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demanda semanal"
+                    }
+                  },
+                  "Property": "Unidades (média móvel 4s)"
+                }
+              },
+              "queryRef": "Demanda semanal.Unidades (média móvel 4s)",
+              "nativeQueryRef": "Unidades (média móvel 4s)"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demanda semanal"
+                    }
+                  },
+                  "Property": "categoria_id"
+                }
+              },
+              "queryRef": "Demanda semanal.categoria_id",
+              "nativeQueryRef": "categoria_id"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Unidades por semana (média móvel de 4 semanas), por categoria'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

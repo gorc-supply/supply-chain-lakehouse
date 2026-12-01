@@ -1,0 +1,37 @@
+/// Lojas do recorte (10 lojas em 3 estados).
+table Lojas
+	lineageTag: 2b0eb869-30ed-5401-b83f-2e92a782a9b4
+
+	column loja_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: loja_id
+		lineageTag: d519617e-6bc6-511d-a511-d259ace8c9bd
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estado_id
+		lineageTag: fb5d9e53-dab6-5ed4-b4e3-731771544ccd
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado_nome
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estado_nome
+		lineageTag: 81efd73b-c1ac-5bac-ab7d-6bcd458af565
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Lojas = m
+		mode: import
+		source =
+				let
+				    Tabela = FonteMarts{[Name = "dim_loja", Kind = "Table"]}[Data]
+				in
+				    Tabela
+
+	annotation PBI_ResultType = Table

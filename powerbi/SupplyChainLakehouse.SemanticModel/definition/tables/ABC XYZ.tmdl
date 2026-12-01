@@ -1,0 +1,199 @@
+/// Classificação ABC (valor) e XYZ (variabilidade) por série, últimas 52 semanas (mart_abc_xyz).
+table 'ABC XYZ'
+	lineageTag: 2e22ef75-e73d-5ee8-833f-86cbe74d3a77
+
+	/// Quantidade de séries (item × loja).
+	measure 'Séries' = COUNTROWS ( 'ABC XYZ' )
+		formatString: #,0
+		displayFolder: Classificação
+		lineageTag: acfd15cd-4073-5096-b7ff-c834f64587cd
+
+	/// Receita das últimas 52 semanas completas.
+	measure 'Valor 52 semanas' = SUM ( 'ABC XYZ'[valor_janela] )
+		formatString: \$#,0
+		displayFolder: Classificação
+		lineageTag: f7ab9e8d-78cc-579e-98b1-183ac5237a1d
+
+	/// Fatia do valor que a célula ABC/XYZ representa, mantendo os filtros de loja e categoria.
+	measure '% do valor' = DIVIDE ( [Valor 52 semanas], CALCULATE ( [Valor 52 semanas], REMOVEFILTERS ( 'ABC XYZ'[classe_abc], 'ABC XYZ'[classe_xyz], 'ABC XYZ'[classe_abc_xyz] ) ) )
+		formatString: 0.0%
+		displayFolder: Classificação
+		lineageTag: a4ca2796-f568-5e2b-901c-dbc38e54ada8
+
+	/// Fatia das séries que a célula representa.
+	measure '% das séries' = DIVIDE ( [Séries], CALCULATE ( [Séries], REMOVEFILTERS ( 'ABC XYZ'[classe_abc], 'ABC XYZ'[classe_xyz], 'ABC XYZ'[classe_abc_xyz] ) ) )
+		formatString: 0.0%
+		displayFolder: Classificação
+		lineageTag: 418dea7d-1161-5ebc-a649-c1d0581bfcc0
+
+	column serie_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: serie_id
+		lineageTag: 3f5629d4-2ec9-5873-9b38-9e581cf2b152
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: item_id
+		lineageTag: 36bd470e-226a-53f7-aa41-e009ab6c55e3
+
+		annotation SummarizationSetBy = Automatic
+
+	column departamento_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: departamento_id
+		lineageTag: e7d82d40-9e85-57fa-8ec0-6e9d5753ce68
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria_id
+		lineageTag: cf4b5738-369d-5b7c-a8c8-60aaac4b16e6
+
+		annotation SummarizationSetBy = Automatic
+
+	column loja_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: loja_id
+		lineageTag: 9499a90b-8f26-5f69-b675-d53731404c2b
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estado_id
+		lineageTag: f33780e4-6a49-5ae6-8c8c-110c0beafc8c
+
+		annotation SummarizationSetBy = Automatic
+
+	column semanas_na_janela
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: semanas_na_janela
+		lineageTag: 38b1bfe6-46ac-5834-8b33-b90ad09d4857
+
+		annotation SummarizationSetBy = Automatic
+
+	column unidades_janela
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: unidades_janela
+		lineageTag: 241d122e-4610-5297-afbd-39d2c9e80e5c
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor_janela
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: valor_janela
+		lineageTag: 353ff711-88b3-57e0-81ff-d1f8e38d5c7c
+
+		annotation SummarizationSetBy = Automatic
+
+	column participacao_valor
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: participacao_valor
+		lineageTag: 703d8470-11db-5e50-95e8-e14fb3bc2fda
+
+		annotation SummarizationSetBy = Automatic
+
+	column participacao_acumulada
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: participacao_acumulada
+		lineageTag: c5af2004-6710-5890-8806-639e6cac8ea7
+
+		annotation SummarizationSetBy = Automatic
+
+	column posicao_valor_loja
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: posicao_valor_loja
+		lineageTag: ffb7e3a8-1d66-5103-9079-7c8e4ebb8d8c
+
+		annotation SummarizationSetBy = Automatic
+
+	column decil_valor_loja
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: decil_valor_loja
+		lineageTag: aa986d1e-44de-5202-992d-dce3c1841fec
+
+		annotation SummarizationSetBy = Automatic
+
+	column media_semanal
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: media_semanal
+		lineageTag: 70bab75e-c42e-514e-b895-c923e6db7ca4
+
+		annotation SummarizationSetBy = Automatic
+
+	column desvio_semanal
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: desvio_semanal
+		lineageTag: 9b983c38-e249-5980-850f-f8f73b0fac9f
+
+		annotation SummarizationSetBy = Automatic
+
+	column cv_semanal
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: cv_semanal
+		lineageTag: f8dcfded-0da8-5cfc-afcb-a6360588a5f9
+
+		annotation SummarizationSetBy = Automatic
+
+	column classe_abc
+		dataType: string
+		summarizeBy: none
+		sourceColumn: classe_abc
+		lineageTag: 8c665cca-dd4b-546c-bf68-8686b58a7f74
+
+		annotation SummarizationSetBy = Automatic
+
+	column classe_xyz
+		dataType: string
+		summarizeBy: none
+		sourceColumn: classe_xyz
+		lineageTag: a913222f-cf45-5372-9905-52e944494bce
+
+		annotation SummarizationSetBy = Automatic
+
+	column classe_abc_xyz
+		dataType: string
+		summarizeBy: none
+		sourceColumn: classe_abc_xyz
+		lineageTag: 4876241c-9410-5e3e-8655-eef2ec63f650
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'ABC XYZ' = m
+		mode: import
+		source =
+				let
+				    Tabela = FonteMarts{[Name = "mart_abc_xyz", Kind = "Table"]}[Data]
+				in
+				    Tabela
+
+	annotation PBI_ResultType = Table

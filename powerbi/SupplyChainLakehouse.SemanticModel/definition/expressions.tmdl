@@ -1,0 +1,39 @@
+/// Host do workspace Databricks, sem https://. No repositório fica o placeholder; tools/pbip-sanitize.ps1 troca.
+expression DatabricksHost = "dbc-xxxxxxxx-xxxx.cloud.databricks.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 5ef43856-2b95-52e4-84e5-178f01dece4f
+	queryGroup: Parâmetros
+
+	annotation PBI_ResultType = Text
+
+/// HTTP path do SQL warehouse. No repositório fica o placeholder.
+expression DatabricksHttpPath = "/sql/1.0/warehouses/0000000000000000" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ab4b7411-1f01-5a76-8d18-5d56c5a7a632
+	queryGroup: Parâmetros
+
+	annotation PBI_ResultType = Text
+
+/// Qual conector usar: "Databricks" (OAuth; o que funcionou na Free Edition) ou "AzureDatabricks" (PAT; serve para AWS/GCP). Ver ADR-005.
+expression Conector = "Databricks" meta [IsParameterQuery=true, List={"AzureDatabricks", "Databricks"}, DefaultValue="Databricks", Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 096b6084-7989-581f-9c33-aaaf61510206
+	queryGroup: Parâmetros
+
+	annotation PBI_ResultType = Text
+
+/// Navegação até o schema m5_marts, com o driver ADBC (Implementation 2.0). Todas as tabelas partem daqui.
+expression FonteMarts =
+		let
+		    Opcoes = [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null, Implementation = "2.0"],
+		    Fonte =
+		        if Conector = "Databricks"
+		        then DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, Opcoes)
+		        else Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, Opcoes),
+		    Catalogo = Fonte{[Name = "workspace", Kind = "Database"]}[Data],
+		    Schema = Catalogo{[Name = "m5_marts", Kind = "Schema"]}[Data]
+		in
+		    Schema
+	lineageTag: a3021db1-ee4e-5372-a767-c84cf15129a7
+	queryGroup: Parâmetros
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navegação

@@ -1,0 +1,83 @@
+/// Matriz ABC × XYZ por loja, já pivotada no SQL (mart_abc_xyz_matriz).
+table 'Matriz ABC XYZ'
+	lineageTag: 6e1927e2-da78-56da-8201-a92103360cdd
+
+	column loja_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: loja_id
+		lineageTag: 81eefa99-96c5-5cf7-b4e9-c7cae530bfee
+
+		annotation SummarizationSetBy = Automatic
+
+	column classe_abc
+		dataType: string
+		summarizeBy: none
+		sourceColumn: classe_abc
+		lineageTag: b4f7c67a-2d18-5f5b-b094-7dc5a503e2b4
+
+		annotation SummarizationSetBy = Automatic
+
+	column x_series
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: x_series
+		lineageTag: 578a051a-d9ab-55c8-ab7c-9efc86d05c0c
+
+		annotation SummarizationSetBy = Automatic
+
+	column x_participacao_valor
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: x_participacao_valor
+		lineageTag: 90f13968-538b-5d5f-bff6-8b3238957ff0
+
+		annotation SummarizationSetBy = Automatic
+
+	column y_series
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: y_series
+		lineageTag: 177f0fde-8ed9-56b9-ba63-7d3dc8b77c40
+
+		annotation SummarizationSetBy = Automatic
+
+	column y_participacao_valor
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: y_participacao_valor
+		lineageTag: a78d46b0-c846-556a-82fd-871d96384f06
+
+		annotation SummarizationSetBy = Automatic
+
+	column z_series
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: z_series
+		lineageTag: 5e41adcb-e006-56b8-b8f7-afa4fbc4e8d7
+
+		annotation SummarizationSetBy = Automatic
+
+	column z_participacao_valor
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: z_participacao_valor
+		lineageTag: 55ab3b91-9550-5105-b781-e2bc4f6912c4
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Matriz ABC XYZ' = m
+		mode: import
+		source =
+				let
+				    Tabela = FonteMarts{[Name = "mart_abc_xyz_matriz", Kind = "Table"]}[Data]
+				in
+				    Tabela
+
+	annotation PBI_ResultType = Table

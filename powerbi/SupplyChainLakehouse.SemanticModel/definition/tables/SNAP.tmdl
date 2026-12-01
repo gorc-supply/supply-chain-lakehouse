@@ -1,0 +1,98 @@
+/// Efeito do SNAP por estado e categoria (mart_efeito_snap).
+table SNAP
+	lineageTag: 44a6557d-95c9-56df-82f3-0bf6edbbf6af
+
+	/// Diferença média de vendas nos dias com SNAP contra dias sem SNAP, no mesmo dia da semana.
+	measure 'Efeito SNAP' = AVERAGE ( 'SNAP'[efeito_snap_pct] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: SNAP
+		lineageTag: 6e5b0213-67e0-595c-806d-ffa9b2317931
+
+	column estado_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estado_id
+		lineageTag: 1d9183f4-8ca8-5ede-b5da-9423051c3405
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria_id
+		lineageTag: b3cfe9f7-e7f1-5a43-969e-7c2194fb0396
+
+		annotation SummarizationSetBy = Automatic
+
+	column dias_com_snap
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dias_com_snap
+		lineageTag: 678803d4-c78a-56b4-a7d0-5b658231802f
+
+		annotation SummarizationSetBy = Automatic
+
+	column dias_sem_snap
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dias_sem_snap
+		lineageTag: b238c5c9-70cb-5956-8648-6922987fbbef
+
+		annotation SummarizationSetBy = Automatic
+
+	column media_diaria_com_snap
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: media_diaria_com_snap
+		lineageTag: 548b0522-893b-5391-9633-c6f1b170db70
+
+		annotation SummarizationSetBy = Automatic
+
+	column media_diaria_sem_snap
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: media_diaria_sem_snap
+		lineageTag: 3a18ea49-d2d2-513d-bf6c-0d6564714a54
+
+		annotation SummarizationSetBy = Automatic
+
+	column efeito_snap_pct
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: efeito_snap_pct
+		lineageTag: b6b94420-2f64-5a41-aa3a-799d9b2dd663
+
+		annotation SummarizationSetBy = Automatic
+
+	column efeito_snap_min_dia_semana
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: efeito_snap_min_dia_semana
+		lineageTag: 508de8aa-b167-508a-b78c-113ef89f6552
+
+		annotation SummarizationSetBy = Automatic
+
+	column efeito_snap_max_dia_semana
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: efeito_snap_max_dia_semana
+		lineageTag: f9da786b-6596-5994-8b1f-3670ebd42077
+
+		annotation SummarizationSetBy = Automatic
+
+	partition SNAP = m
+		mode: import
+		source =
+				let
+				    Tabela = FonteMarts{[Name = "mart_efeito_snap", Kind = "Table"]}[Data]
+				in
+				    Tabela
+
+	annotation PBI_ResultType = Table

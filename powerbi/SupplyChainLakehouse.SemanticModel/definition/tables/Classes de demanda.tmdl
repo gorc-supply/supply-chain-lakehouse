@@ -1,0 +1,26 @@
+/// Classes de Syntetos-Boylan, tabela desconectada para comparar os grãos diário e semanal no mesmo eixo.
+table 'Classes de demanda'
+	lineageTag: f8fa44f0-4e0f-5cd4-865c-53c09300993d
+
+	column classe
+		dataType: string
+		summarizeBy: none
+		sortByColumn: ordem
+		sourceColumn: [classe]
+		lineageTag: ca0af58a-98b4-5186-88fe-ee90a03f7872
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		isHidden
+		sourceColumn: [ordem]
+		lineageTag: 5d3b0530-7582-50c9-ba38-0eb0a7f35566
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Classes de demanda' = calculated
+		mode: import
+		source = DATATABLE ( "classe", STRING, "ordem", INTEGER, { { "smooth", 1 }, { "erratic", 2 }, { "intermittent", 3 }, { "lumpy", 4 } } )
