@@ -135,8 +135,9 @@ juntas, e o M5 não permite separar. Por isso o mart chama isso de elasticidade 
 ## Limitações
 
 - **O M5 não tem estoque.** Venda zero pode ser falta de demanda ou falta de produto na gôndola (demanda censurada), e o
-  dataset não diz qual. Um exemplo real está no [SQL explicado da demanda semanal](docs/sql-explicado/mart_demanda_semanal.md):
-  um item que vende ~300 por semana ficou três semanas zerado. Nada aqui fala em ruptura, cobertura ou giro como fato.
+  dataset não diz qual. Contando no fato: das 1.438 séries de giro alto (5 unidades ou mais por dia), 1.254 tiveram
+  ao menos uma semana inteira seguida sem venda ([11-sequencias-sem-venda](docs/resultados/11-sequencias-sem-venda.csv)),
+  o que tem cara de ruptura, mas não dá para provar. Nada aqui fala em ruptura, cobertura ou giro como fato.
   O único indicador de estoque, `sim_estoque_seguranca`, é **simulado**, com premissas explícitas (lead time de 7 dias,
   z = 1,65) e marcado como inadequado para séries intermitentes.
 - **Recorte:** usei os 3 estados (10 lojas, 30.490 séries). O piloto com uma loja e o build só da Califórnia estão
@@ -144,7 +145,7 @@ juntas, e o M5 não permite separar. Por isso o mart chama isso de elasticidade 
 - **Uso dos dados:** as regras da competição permitem usar o M5 só para fins não comerciais, incluindo pesquisa
   acadêmica e educação, e proíbem redistribuir os dados ([ADR-007](docs/decisions/ADR-007-uso-dos-dados-m5.md)). Por
   isso não há nenhum arquivo do M5 aqui: [`ingestion/baixar_m5.ps1`](ingestion/baixar_m5.ps1) baixa com a sua conta,
-  depois de você aceitar as regras. O que está publicado são agregados e amostras de poucas linhas para explicar o SQL.
+  depois de você aceitar as regras. O que está publicado são só resultados agregados (por loja, categoria, classe ou faixa).
 - **Free Edition:** é gratuita para uso não comercial, só tem compute serverless e um SQL warehouse 2X-Small, e tem cota
   diária de uso justo: se passar, o compute para até o dia seguinte (dados ficam). Contas inativas por muito tempo podem
   ser apagadas; aí é recarregar o volume e rodar o build de novo.
@@ -193,7 +194,7 @@ intermediário ao desafio (window frames, gaps and islands, top-N por grupo, `QU
 Delta, uma consulta errada para corrigir e uma linha de base de forecast). As soluções comentadas estão separadas e foram
 todas executadas no warehouse. O repositório pronto é a vitrine; ficar bom em SQL é o objetivo.
 
-Outros prints: [volume com os arquivos](images/01-volume-m5.png) · [tabelas raw](images/02-tabelas-raw.png) ·
+Outros prints: [volume com os arquivos](images/01-volume-m5.png) · [tabelas raw: schema](images/02-tabelas-raw.png) ·
 [warehouse 2X-Small](images/03-sql-warehouse.png) · [saída do dbt build](images/04-dbt-build.png) ·
 [lineage no Unity Catalog](images/07-uc-lineage.png). Todos passaram por máscara e OCR ([VERIFICACAO.md](images/VERIFICACAO.md)).
 

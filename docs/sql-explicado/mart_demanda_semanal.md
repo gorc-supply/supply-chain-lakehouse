@@ -8,8 +8,12 @@ ano e onde a série está dentro da categoria.
 [`dbt/models/marts/mart_demanda_semanal.sql`](../../dbt/models/marts/mart_demanda_semanal.sql). Entrada:
 `int_m5__vendas_semanais` (6.716.752 linhas no recorte dos 3 estados).
 
-As amostras abaixo são reais: cada CTE rodada isoladamente com `tools/amostras_ctes.py`, filtrada na série
-`FOODS_3_090_CA_1` (um item de alimentos da loja CA_1) entre o fim de 2015 e o começo de 2016.
+As amostras abaixo são reais, mas **agregadas**: as regras do M5 não permitem republicar os dados, então em vez de uma
+série individual mostro a mesma lógica aplicada ao total de FOODS na loja CA_1 (~1.436 séries somadas) entre o fim de
+2015 e o começo de 2016. As windows são idênticas às do mart; só a partição muda de `serie_id` para loja × categoria.
+
+As consultas que geraram cada tabela agregada estão em
+[12-agregados-sql-explicado.md](../resultados/12-agregados-sql-explicado.md).
 
 ## CTE por CTE
 
@@ -17,13 +21,13 @@ As amostras abaixo são reais: cada CTE rodada isoladamente com `tools/amostras_
 
 `SELECT * FROM int_m5__vendas_semanais`. Nada de lógica: a CTE de import deixa explícito de onde vem cada coisa.
 
-| serie_id | semana_walmart | data_inicio_semana | dias_na_semana | unidades |
-|---|---|---|---|---|
-| FOODS_3_090_CA_1 | 11549 | 2016-01-02 | 7 | 117 |
-| FOODS_3_090_CA_1 | 11550 | 2016-01-09 | 7 | 371 |
-| FOODS_3_090_CA_1 | 11551 | 2016-01-16 | 7 | 345 |
-| FOODS_3_090_CA_1 | 11552 | 2016-01-23 | 7 | 314 |
-| FOODS_3_090_CA_1 | 11601 | 2016-01-30 | 7 | 332 |
+| semana_walmart | data_inicio_semana | séries somadas | unidades |
+|---|---|---:|---:|
+| 11549 | 2016-01-02 | 1435 | 18807 |
+| 11550 | 2016-01-09 | 1435 | 19655 |
+| 11551 | 2016-01-16 | 1436 | 18923 |
+| 11552 | 2016-01-23 | 1436 | 18030 |
+| 11601 | 2016-01-30 | 1436 | 20494 |
 
 Repare que `semana_walmart` pula de 11552 para 11601: é ano + semana, **não é contínua**. Qualquer conta do tipo
 `semana - 1` quebra na virada do ano; por isso o projeto ordena por ela, mas nunca subtrai.
@@ -43,19 +47,26 @@ SUM(unidades) OVER (PARTITION BY serie_id, ano_semana ORDER BY semana_walmart RO
 COUNT(*)      OVER (... ROWS BETWEEN 12 PRECEDING AND CURRENT ROW)                                           -- quantas semanas a janela de 13 tem
 ```
 
-| semana_walmart | unidades | media_movel_4s | media_movel_13s | unidades_semana_anterior | unidades_acumuladas_ano | semanas_na_janela_13s |
-|---|---|---|---|---|---|---|
-| 11549 | 117 | 29.25 | 270.85 | 0 | 117 | 13 |
-| 11550 | 371 | 122.0 | 273.08 | 117 | 488 | 13 |
-| 11551 | 345 | 208.25 | 266.0 | 371 | 833 | 13 |
-| 11552 | 314 | 286.75 | 255.46 | 345 | 1147 | 13 |
-| 11601 | 332 | 340.5 | 247.38 | 314 | 1479 | 13 |
+Mesmas windows sobre o total de FOODS na CA_1:
 
-A amostra conta uma história que o M5 não consegue confirmar: a média de 4 semanas de 02/01/2016 é 117 / 4 = 29,25,
-ou seja, as **três semanas anteriores tiveram zero** unidades, num item que vende ~300 por semana. Para um planejador isso tem
-cara de ruptura (produto faltando na gôndola), não de queda de demanda. O dataset não tem estoque para provar; é
-exatamente o caso de **demanda censurada** que entra nas limitações do README. E é por isso que a média de 13
-semanas existe: ela amortece esse buraco (270 contra 29).
+| semana_walmart | unidades | media_movel_4s | media_movel_13s | unidades_semana_anterior | unidades_acumuladas_ano |
+|---|---:|---:|---:|---:|---:|
+| 11549 | 18807 | 17805.3 | 18444.9 | 16635 | 18807 |
+| 11550 | 19655 | 18171.3 | 18322.7 | 18807 | 38462 |
+| 11551 | 18923 | 18505.0 | 18274.6 | 19655 | 57385 |
+| 11552 | 18030 | 18853.8 | 18181.5 | 18923 | 75415 |
+| 11601 | 20494 | 19275.5 | 18310.6 | 18030 | 95909 |
+
+O acumulado reinicia na semana 11549, a primeira cujo sábado é de 2016, e a média de 13 semanas anda mais devagar que a
+de 4, que é o que se espera dela.
+
+**Por que existe a média de 13 semanas: demanda censurada.** No total de uma categoria os zeros somem, mas na série
+individual eles são comuns, e nem todo zero é falta de demanda. Contando no fato inteiro: das 1.438 séries de giro alto
+(média de 5 unidades ou mais por dia depois do lançamento), **1.254 tiveram pelo menos uma sequência de 7 ou mais dias
+seguidos com zero**, somando 8.916 sequências e 261.081 dias zerados
+([11-sequencias-sem-venda](../resultados/11-sequencias-sem-venda.csv)). Num item que vende todo dia, uma semana inteira
+sem venda tem cara de ruptura (produto faltando na gôndola), e o M5 não tem estoque para confirmar. A média de 4
+semanas despenca nesses buracos; a de 13 amortece.
 
 ### 4. `ranking_na_categoria`
 
@@ -63,13 +74,17 @@ semanas existe: ela amortece esse buraco (270 contra 29).
 DENSE_RANK() OVER (PARTITION BY loja_id, categoria_id, semana_walmart ORDER BY unidades DESC)
 ```
 
-| semana_walmart | unidades | ranking_unidades_categoria_loja |
-|---|---|---|
-| 11549 | 117 | 15 |
-| 11550 | 371 | 1 |
-| 11551 | 345 | 1 |
+Na loja CA_1, semana 11601:
 
-O item é o número 1 de FOODS na CA_1 em quase todas as semanas; na semana da provável ruptura caiu para 15º.
+| categoria_id | séries na semana | maior posição (`DENSE_RANK`) |
+|---|---:|---:|
+| FOODS | 1436 | 104 |
+| HOBBIES | 565 | 54 |
+| HOUSEHOLD | 1047 | 61 |
+
+1.436 séries, mas a maior posição é 104: `DENSE_RANK` dá a mesma posição a quem vendeu a mesma quantidade, e como a
+maioria das séries vende pouco (muitas vendem zero na semana), há muitos empates. É exatamente o comportamento que se
+quer num ranking de vendas; com `ROW_NUMBER`, empates virariam posições diferentes ao acaso.
 
 ### 5. `SELECT` final
 

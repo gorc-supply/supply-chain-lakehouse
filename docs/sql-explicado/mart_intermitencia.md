@@ -5,15 +5,19 @@ forecast: média móvel e suavização exponencial funcionam em série *smooth*;
 erram sistematicamente, e o caminho é Croston/SBA/TSB ou agregar no tempo.
 
 **Grão:** série. **Código:** [`mart_intermitencia.sql`](../../dbt/models/marts/mart_intermitencia.sql), macros
-`coef_variacao()` e `classe_syntetos_boylan()`. Amostras reais da série `HOBBIES_1_001_CA_1`.
+`coef_variacao()` e `classe_syntetos_boylan()`. Amostras reais e **agregadas** (loja CA_1 ou M5 inteiro): as regras do
+M5 não permitem republicar os dados linha a linha.
+
+As consultas que geraram cada tabela agregada estão em
+[12-agregados-sql-explicado.md](../resultados/12-agregados-sql-explicado.md).
 
 ## CTE por CTE
 
 ### 1. `diario` — o fato a partir da primeira venda
 
-`WHERE NOT antes_lancamento`. Esse filtro é a razão de existir o `int_m5__primeira_venda`: esta série começou a
-vender em 18/07/2013; os ~900 zeros anteriores não são "demanda zero", são "item fora da loja". Deixá-los entraria no
-ADI como intervalos enormes.
+`WHERE NOT antes_lancamento`. Esse filtro é a razão de existir o `int_m5__primeira_venda`: 23.511 das 30.490 séries
+só começam a vender depois do primeiro dia do M5, em média 406 dias depois. Esses zeros iniciais não são "demanda
+zero", são "item fora da loja"; se ficassem, entrariam no ADI como intervalos enormes.
 
 ### 2. `dias_com_venda` — o intervalo com `LAG`
 
@@ -23,58 +27,51 @@ SELECT serie_id, unidades,
 FROM diario WHERE unidades > 0
 ```
 
-| serie_id | unidades | intervalo_dias |
-|---|---|---|
-| HOBBIES_1_001_CA_1 | 1 | (nulo: primeira venda) |
-| HOBBIES_1_001_CA_1 | 2 | 15 |
-| HOBBIES_1_001_CA_1 | 1 | 2 |
-| HOBBIES_1_001_CA_1 | 1 | 1 |
+O detalhe que importa: o `WHERE unidades > 0` roda **antes** da window, então o `LAG` enxerga só as linhas com venda e
+devolve a data da venda anterior, não a do dia anterior. Distribuição dos intervalos na loja CA_1:
 
-O detalhe que importa: o `WHERE unidades > 0` roda **antes** da window, então o `LAG` enxerga só as linhas com venda
-e devolve a data da venda anterior, não a do dia anterior. (Amostra de 4 linhas da CTE, sem ordem garantida.)
+| intervalo até a venda anterior | intervalos | fatia |
+|---|---:|---:|
+| 1 dia | 1.452.518 | 67,8% |
+| 2 a 3 dias | 460.596 | 21,5% |
+| 4 a 7 dias | 162.207 | 7,6% |
+| 8 a 28 dias | 57.638 | 2,7% |
+| mais de 28 dias | 8.771 | 0,4% |
 
-### 3. `metricas_diarias`
+### 3. `metricas_diarias` e `periodo_por_serie`
 
-`ADI = AVG(intervalo_dias)`, `CV² = POWER(STDDEV_POP(unidades) / NULLIF(AVG(unidades), 0), 2)` só sobre os dias com venda.
+`ADI = AVG(intervalo_dias)`, `CV² = POWER(STDDEV_POP(unidades) / NULLIF(AVG(unidades), 0), 2)` só sobre os dias com
+venda, e o período desde a primeira venda. Resumo por classe na CA_1:
 
-| serie_id | dias_com_venda | adi_diario | cv2_diario | media_unidades_nao_nulas |
-|---|---|---|---|---|
-| HOBBIES_1_001_CA_1 | 436 | 2.389 | 0.283 | 1.452 |
+| classe (grão diário) | séries | ADI mediano | CV² mediano | fatia média dos dias com venda |
+|---|---:|---:|---:|---:|
+| intermittent | 2195 | 2,77 | 0,320 | 37,4% |
+| lumpy | 543 | 2,00 | 0,609 | 48,3% |
+| smooth | 234 | 1,17 | 0,365 | 86,4% |
+| erratic | 77 | 1,21 | 0,605 | 83,4% |
 
-### 4. `periodo_por_serie`
+### 4. `indice_semanas` e `semanas_com_venda` — o mesmo cálculo no grão semanal
 
-| serie_id | data_primeira_venda | dias_desde_primeira_venda |
-|---|---|---|
-| HOBBIES_1_001_CA_1 | 2013-07-18 | 1040 |
+Como `semana_walmart` não é contínua (11152 → 11201), o intervalo em semanas sai de um índice sequencial,
+`DENSE_RANK() OVER (ORDER BY semana_walmart)`, calculado sobre as semanas distintas do calendário. O resto é a mesma
+lógica do grão diário: `LAG` do índice sobre as semanas com venda.
 
-### 5. `indice_semanas` e `semanas_com_venda` — o mesmo cálculo no grão semanal
+### 5. `metricas_semanais`, `juntas`, `classificadas`
 
-Como `semana_walmart` não é contínua, o intervalo em semanas sai de um índice sequencial:
-`DENSE_RANK() OVER (ORDER BY semana_walmart)`.
+O cruzamento das duas classificações no M5 inteiro (linhas: classe diária; colunas: classe semanal):
 
-| semana_walmart | indice_semana |
-|---|---|
-| 11101 | 1 |
-| 11102 | 2 |
+| classe diária ↓ / semanal → | smooth | erratic | intermittent | lumpy |
+|---|---:|---:|---:|---:|
+| smooth | 1.906 | 1 | 0 | 0 |
+| erratic | 692 | 176 | 0 | 0 |
+| intermittent | 11.104 | 531 | 9.274 | 1.242 |
+| lumpy | 2.284 | 1.262 | 797 | 1.221 |
 
-| serie_id | unidades | intervalo_semanas |
-|---|---|---|
-| HOBBIES_1_001_CA_1 | 1 | (nulo) |
-| HOBBIES_1_001_CA_1 | 2 | 2 |
-| HOBBIES_1_001_CA_1 | 6 | 1 |
-
-### 6. `metricas_semanais`, `juntas`, `classificadas`
-
-| serie_id | adi_diario | cv2_diario | classe_sb_diaria | adi_semanal | cv2_semanal | classe_sb_semanal |
-|---|---|---|---|---|---|---|
-| HOBBIES_1_001_CA_1 | 2.389 | 0.283 | intermittent | 1.042 | 0.256 | smooth |
-
-A mesma série é **intermittent no grão diário** (vende, em média, a cada 2,4 dias) e **smooth no semanal** (vende em
-quase toda semana, com tamanho estável). Não é contradição: é o argumento da agregação temporal. Se o plano de
-reposição é semanal, prever a semana é mais fácil do que prever o dia.
-
-No M5 inteiro isso aparece em escala ([05-intermitencia.csv](../resultados/05-intermitencia.csv)): no grão diário
-72,7% das séries são *intermittent* e 18,2% *lumpy*; no semanal, 52,4% viram *smooth*.
+Metade das séries intermitentes no dia (11.104 de 22.151) vira *smooth* na semana. Não é contradição: é o argumento da
+agregação temporal. Se o plano de reposição é semanal, prever a semana é mais fácil do que prever o dia. No total
+([05-intermitencia.csv](../resultados/05-intermitencia.csv)): no grão diário 72,7% das séries são *intermittent* e 18,2%
+*lumpy*; no semanal, 52,4% são *smooth*. E nenhuma série *smooth* no dia piora para intermitente na semana, como era de
+esperar.
 
 ## Por que foi escrita assim
 

@@ -20,10 +20,10 @@ Lido em 01/12/2026 em [kaggle.com/competitions/m5-forecasting-accuracy/rules](ht
 - **Nenhum arquivo do M5 no repositório**, nem no GitHub Pages, nem no PDF do Power BI: só o script que baixa
   ([`ingestion/baixar_m5.ps1`](../../ingestion/baixar_m5.ps1)), que exige que cada pessoa aceite as regras e use a
   própria conta do Kaggle. Os dados ficam em `%USERPROFILE%\dados\m5\` e no volume do meu workspace.
-- O que é publicado são **resultados agregados** (contagens, médias, classificações, índices) e **amostras pequenas** de
-  poucas linhas usadas para explicar o SQL (`docs/sql-explicado/`) e um print da tabela raw (`images/02-tabelas-raw.png`,
-  14 linhas). Considero isso ilustração de análise, não redistribuição do dataset; mas é uma leitura minha da regra B,
-  e fica registrada como ponto de atenção no [PENDENCIAS.md](../../PENDENCIAS.md) para o Gabriel decidir se prefere
-  tirar o print 02 e as amostras de linha.
+- O que é publicado são só **resultados agregados** (contagens, médias, classificações, índices por loja, categoria,
+  classe ou faixa). Na primeira versão havia um print com 14 linhas da tabela raw e amostras de séries individuais em
+  `docs/sql-explicado/`; a pedido do Gabriel (01/12/2026), o print 02 passou a mostrar só o schema da tabela e as
+  amostras foram trocadas por agregados ([12-agregados-sql-explicado.md](../resultados/12-agregados-sql-explicado.md)).
+  As versões antigas continuam no histórico do Git; ver o PENDENCIAS.md.
 - O `mart_forecast_input` exportado pelo `tools/exportar_forecast_input.py` vai para uma pasta local fora do repositório,
   pelo mesmo motivo.

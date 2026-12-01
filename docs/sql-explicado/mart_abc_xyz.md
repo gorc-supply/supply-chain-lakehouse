@@ -6,7 +6,11 @@ erro de forecast mais dói.
 
 **Grão:** série (item × loja); a matriz é loja × classe ABC. **Código:**
 [`mart_abc_xyz.sql`](../../dbt/models/marts/mart_abc_xyz.sql), [`mart_abc_xyz_matriz.sql`](../../dbt/models/marts/mart_abc_xyz_matriz.sql),
-macros em [`metricas_supply_chain.sql`](../../dbt/macros/metricas_supply_chain.sql). Amostras reais, loja `CA_1`.
+macros em [`metricas_supply_chain.sql`](../../dbt/macros/metricas_supply_chain.sql). Amostras reais da loja `CA_1`, sempre
+**agregadas** (por categoria, decil ou classe): as regras do M5 não permitem republicar os dados linha a linha.
+
+As consultas que geraram cada tabela agregada estão em
+[12-agregados-sql-explicado.md](../resultados/12-agregados-sql-explicado.md).
 
 ## CTE por CTE
 
@@ -29,23 +33,19 @@ puxar a média para baixo.
 
 ### 2. `semanas_na_janela` — `INNER JOIN` com a janela
 
-| serie_id | semana_walmart | unidades | receita |
-|---|---|---|---|
-| HOUSEHOLD_1_452_CA_1 | 11517 | 5 | 14.85 |
-| HOUSEHOLD_2_057_CA_1 | 11517 | 0 | 0.00 |
-
-As semanas com zero ficam: elas são parte da variabilidade que o XYZ mede.
+Na CA_1, o join deixa 158.328 linhas: 3.049 séries × 52 semanas (todas as séries da loja já estavam lançadas um ano
+antes do fim). Dessas, 30.534 semanas (19%) têm zero unidades. Elas ficam: são parte da variabilidade que o XYZ mede.
 
 ### 3. `valor_e_variabilidade_por_serie` — valor e CV
 
 `valor_janela = SUM(receita)` e `cv_semanal = {{ coef_variacao('unidades') }}` (vira
-`STDDEV_POP(unidades) / NULLIF(AVG(unidades), 0)`).
+`STDDEV_POP(unidades) / NULLIF(AVG(unidades), 0)`). Resumo por categoria na CA_1:
 
-| serie_id | semanas_na_janela | valor_janela | cv_semanal |
-|---|---|---|---|
-| HOUSEHOLD_1_110_CA_1 | 52 | 14781.52 | 0.2704 |
-| FOODS_3_787_CA_1 | 52 | 1510.32 | 0.4740 |
-| HOUSEHOLD_1_444_CA_1 | 52 | 800.32 | 0.8557 |
+| categoria_id | séries | valor nas 52 semanas (US$) | CV semanal mediano |
+|---|---:|---:|---:|
+| FOODS | 1437 | 2.816.245 | 0,631 |
+| HOBBIES | 565 | 857.440 | 0,787 |
+| HOUSEHOLD | 1047 | 1.480.254 | 0,689 |
 
 ### 4. `participacao_acumulada` — Pareto com window
 
@@ -57,17 +57,36 @@ SUM(valor_janela) OVER (PARTITION BY loja_id ORDER BY valor_janela DESC, serie_i
 ROW_NUMBER() OVER (PARTITION BY loja_id ORDER BY valor_janela DESC, serie_id ASC)               AS posicao_valor_loja
 ```
 
-| serie_id | valor_janela | participacao_valor | participacao_acumulada | posicao_valor_loja |
-|---|---|---|---|---|
-| FOODS_3_120_CA_1 | 73519.74 | 0.01426 | 0.01426 | 1 |
-| HOBBIES_1_354_CA_1 | 55060.08 | 0.01068 | 0.02495 | 2 |
-| FOODS_3_511_CA_1 | 37923.16 | 0.00736 | 0.03231 | 3 |
+O resultado agregado por decil de valor (`NTILE(10)`, também calculado no mart) mostra a curva de Pareto da CA_1:
+
+| decil | séries | fatia do valor | acumulada no fim do decil | classes no decil |
+|---:|---:|---:|---:|---|
+| 1 | 305 | 43,9% | 43,9% | A |
+| 2 | 305 | 16,1% | 60,0% | A |
+| 3 | 305 | 11,2% | 71,1% | A |
+| 4 | 305 | 8,2% | 79,4% | A |
+| 5 | 305 | 6,3% | 85,7% | A e B |
+| 6 | 305 | 5,0% | 90,7% | B |
+| 7 | 305 | 3,8% | 94,5% | B |
+| 8 | 305 | 2,8% | 97,4% | B e C |
+| 9 | 305 | 1,9% | 99,2% | C |
+| 10 | 304 | 0,8% | 100,0% | C |
+
+Os 10% de séries mais valiosas fazem 43,9% do valor da loja.
 
 ### 5. `classificado` e o `SELECT` final
 
 `participacao_acumulada_anterior = participacao_acumulada - participacao_valor` e as macros:
 `classe_abc('participacao_acumulada_anterior')` (A < 0,80; B < 0,95) e `classe_xyz('cv_semanal')` (X ≤ 0,5; Y ≤ 1,0).
-`NTILE(10)` dá o decil de valor dentro da loja.
+
+| classe_abc | séries | fatia do valor | acumulada anterior: mínima | máxima |
+|---|---:|---:|---:|---:|
+| A | 1248 | 80,0% | 0,0000 | 0,7999 |
+| B | 932 | 15,0% | 0,8001 | 0,9499 |
+| C | 869 | 5,0% | 0,9500 | 1,0000 |
+
+As fronteiras caem exatamente nos limites (0,80 e 0,95), e a primeira série da loja tem acumulado anterior zero, como a
+regra promete. É o que o teste singular `assert_abc_acumulado_fecha_em_100` confere em toda loja a cada build.
 
 ## A matriz com `PIVOT`
 
