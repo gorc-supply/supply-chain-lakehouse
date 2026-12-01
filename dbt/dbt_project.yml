@@ -7,7 +7,7 @@ model-paths: ["models"]
 analysis-paths: ["analyses"]
 test-paths: ["tests"]
 macro-paths: ["macros"]
-docs-paths: ["models", "docs"]
+docs-paths: ["models"]
 target-path: "target"
 clean-targets: ["target", "dbt_packages", "logs"]
 

@@ -9,6 +9,8 @@ PROMPT-*.md
 !.env.example
 *.local.json
 *.local.yml
+*.local.txt
+*.local.*
 profiles.yml
 !dbt/profiles.example.yml
 !dbt/ci/profiles.yml

@@ -60,7 +60,8 @@ if [[ -f "$LOCAL_TERMS" ]]; then
       echo "ALERTA [termo sensível de $LOCAL_TERMS, linha começando com '${termo:0:3}…']"; found=1
     fi
     # PDFs e PNGs: termo em texto puro dentro de binário (o OCR cobre o resto)
-    if git ls-files -z -- '*.pdf' '*.pbix' | xargs -0 -r grep -lqiaF -- "$termo" 2>/dev/null; then
+    bin_hits=$(git ls-files -z -- '*.pdf' '*.pbix' '*.png' | xargs -0 -r grep -liaF -- "$termo" 2>/dev/null || true)
+    if [[ -n "$bin_hits" ]]; then
       echo "ALERTA [termo sensível dentro de PDF/PBIX rastreado]"; found=1
     fi
   done < "$LOCAL_TERMS"

@@ -14,6 +14,14 @@
 | Free Edition | conferido na documentação: só serverless, um SQL warehouse 2X-Small, uso justo com cota, saída de internet restrita, uso não comercial. Detalhes e links em [docs/referencias.md](../referencias.md). |
 | Power BI | conector "Azure Databricks" (PAT, serve para AWS) e "Databricks" (OAuth, AWS); ADBC padrão nas conexões novas desde fev/2026; Free/Community Edition não aparece como suportada. Testo os dois. |
 
+## Mudança na fase 2: cadastro e login (01/12/2026)
+
+O cadastro da Free Edition travou no Chromium do Playwright. O Gabriel fechou o Chromium e criou a conta **no navegador padrão dele, com login do Google (Gmail pessoal)**, não com a conta Microsoft que o PROMPT recomendava. Consequências:
+
+- **Autenticação da Databricks CLI e do dbt:** OAuth U2M que abre no **navegador padrão** (onde a sessão já existe), e ele confirma lá. `tools/login-databricks.ps1` pede o endereço do workspace numa janela local (nunca pelo chat), roda `databricks auth login` com o perfil `supply-chain-lakehouse` e grava só no `~/.databrickscfg` (fora do repo).
+- **Prints:** o Chromium do Playwright continua sendo o navegador das capturas, com o perfil do projeto em `%LOCALAPPDATA%\supply-chain-lakehouse-playwright\`. Quando precisar, eu abro e ele faz o login com o Google lá.
+- **Máscara dos prints e `check-secrets`:** o e-mail da conta passa a ser um Gmail; ele entra em `tools/sensiveis.local.txt` (ignorado pelo git) e na máscara do `cdpcap.py`, sem aparecer em nenhum arquivo versionado.
+
 ## Sequência (fases do PROMPT)
 
 0 diagnóstico → 1 repo → 2 conta e workspace → 3 carga do M5 → 4 staging e piloto `CA_1` → 5 intermediate, marts e incremental → 6 testes e docs → 7 Power BI → 8 CI e Pages → 9 estudo → 10 README e portfólio → 11 relatório.

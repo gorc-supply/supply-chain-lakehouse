@@ -1,0 +1,56 @@
+[sqlfluff]
+dialect = databricks
+templater = jinja
+# Modelos do dbt ficam longos de propósito (CTEs com nome que conta a história)
+max_line_length = 120
+exclude_rules = ST06, AM04
+# AM04 (SELECT * em CTE de import) e ST06 (ordem de colunas) conflitam com o padrão de CTE de import do dbt
+large_file_skip_byte_limit = 50000
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+load_macros_from_path = dbt/macros
+library_path = tools/sqlfluff_libs
+
+[sqlfluff:templater:jinja:context]
+# Valores das vars só para o lint (o jinja do sqlfluff não lê o dbt_project.yml)
+m5_estados = ['CA']
+m5_lojas = []
+
+[sqlfluff:indentation]
+indent_unit = space
+tab_space_size = 4
+indented_joins = False
+indented_using_on = True
+template_blocks_indent = False
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.literals]
+capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.types]
+extended_capitalisation_policy = upper
+
+[sqlfluff:rules:layout.commas]
+line_position = trailing
+
+[sqlfluff:rules:aliasing.table]
+aliasing = explicit
+
+[sqlfluff:rules:aliasing.column]
+aliasing = explicit
+
+[sqlfluff:rules:ambiguous.column_references]
+group_by_and_order_by_style = explicit
+
+[sqlfluff:rules:references.keywords]
+# "date" vem do CSV do M5; "data" (português) é o nome da coluna de data em todo o projeto
+ignore_words = date,data

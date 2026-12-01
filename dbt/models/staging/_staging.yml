@@ -1,0 +1,103 @@
+version: 2
+
+models:
+  - name: stg_m5__calendario
+    description: Calendário do M5 tipado, um registro por dia, com eventos e SNAP como booleanos.
+    columns:
+      - name: dia_m5
+        description: Identificador do dia no M5 (d_1 ... d_1969).
+        data_tests: [unique, not_null]
+      - name: numero_dia_m5
+        description: Parte numérica do dia_m5 (1 ... 1969), para ordenar e fazer aritmética.
+        data_tests: [unique, not_null]
+      - name: data
+        description: Data do dia.
+        data_tests: [unique, not_null]
+      - name: semana_walmart
+        description: Semana Walmart (wm_yr_wk), de sábado a sexta. Liga com os preços.
+        data_tests: [not_null]
+      - name: dia_semana_nome
+        description: Nome do dia da semana em inglês (Saturday ... Friday).
+      - name: dia_semana_m5
+        description: Dia da semana do M5, 1 = sábado ... 7 = sexta.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7]
+                quote: false
+      - name: mes
+        description: Mês (1 a 12).
+      - name: ano
+        description: Ano.
+      - name: evento_nome_1
+        description: Nome do primeiro evento do dia (nulo se não houver).
+      - name: evento_tipo_1
+        description: Tipo do primeiro evento (Sporting, Cultural, National, Religious).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Sporting, Cultural, National, Religious]
+      - name: evento_nome_2
+        description: Nome do segundo evento do dia (raro; nulo se não houver).
+      - name: evento_tipo_2
+        description: Tipo do segundo evento.
+      - name: snap_ca
+        description: Dia com SNAP (vale-alimentação) liberado na Califórnia.
+      - name: snap_tx
+        description: Dia com SNAP liberado no Texas.
+      - name: snap_wi
+        description: Dia com SNAP liberado em Wisconsin.
+      - name: tem_evento
+        description: Verdadeiro se o dia tem pelo menos um evento.
+
+  - name: stg_m5__precos
+    description: Preço de venda semanal por loja e item, tipado e já filtrado pelo recorte (vars m5_estados e m5_lojas).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [loja_id, item_id, semana_walmart]
+    columns:
+      - name: loja_id
+        description: Loja (por exemplo CA_1).
+        data_tests: [not_null]
+      - name: estado_id
+        description: Estado da loja, extraído do prefixo do loja_id.
+      - name: item_id
+        description: Item.
+        data_tests: [not_null]
+      - name: semana_walmart
+        description: Semana Walmart do preço.
+        data_tests: [not_null]
+      - name: preco_venda
+        description: Preço de venda da semana, em dólares (DECIMAL 10,2).
+        data_tests: [not_null]
+
+  - name: stg_m5__vendas
+    description: >
+      Vendas diárias em formato longo (uma linha por item, loja e dia), a partir do arquivo largo escolhido pela
+      var m5_fonte_vendas, com o recorte aplicado antes do UNPIVOT e a data trocada pelo calendário.
+      Inclui os zeros anteriores ao lançamento do item (eles são marcados depois, em int_m5__primeira_venda).
+    columns:
+      - name: serie_id
+        description: Identificador da série, item_id + '_' + loja_id.
+        data_tests: [not_null]
+      - name: item_id
+        description: Item.
+        data_tests: [not_null]
+      - name: departamento_id
+        description: Departamento (por exemplo FOODS_3).
+      - name: categoria_id
+        description: Categoria (FOODS, HOBBIES, HOUSEHOLD).
+      - name: loja_id
+        description: Loja.
+        data_tests: [not_null]
+      - name: estado_id
+        description: Estado da loja.
+      - name: dia_m5
+        description: Dia no M5 (d_N), vindo do nome da coluna desfeita pelo UNPIVOT.
+      - name: data
+        description: Data da venda (do calendário).
+        data_tests: [not_null]
+      - name: unidades
+        description: Unidades vendidas no dia.
+        data_tests: [not_null]
