@@ -141,9 +141,10 @@ juntas, e o M5 não permite separar. Por isso o mart chama isso de elasticidade 
   z = 1,65) e marcado como inadequado para séries intermitentes.
 - **Recorte:** usei os 3 estados (10 lojas, 30.490 séries). O piloto com uma loja e o build só da Califórnia estão
   medidos no [ADR-001](docs/decisions/ADR-001-recorte-de-dados.md); a diferença de tempo para o M5 inteiro foi pequena.
-- **Uso dos dados:** o M5 vem de uma competição do Kaggle (dados cedidos pelo Walmart), e o uso aqui é pessoal e não
-  comercial. Os dados brutos não estão no repositório; [`ingestion/baixar_m5.ps1`](ingestion/baixar_m5.ps1) baixa com a
-  sua conta, depois de você aceitar as regras da competição.
+- **Uso dos dados:** as regras da competição permitem usar o M5 só para fins não comerciais, incluindo pesquisa
+  acadêmica e educação, e proíbem redistribuir os dados ([ADR-007](docs/decisions/ADR-007-uso-dos-dados-m5.md)). Por
+  isso não há nenhum arquivo do M5 aqui: [`ingestion/baixar_m5.ps1`](ingestion/baixar_m5.ps1) baixa com a sua conta,
+  depois de você aceitar as regras. O que está publicado são agregados e amostras de poucas linhas para explicar o SQL.
 - **Free Edition:** é gratuita para uso não comercial, só tem compute serverless e um SQL warehouse 2X-Small, e tem cota
   diária de uso justo: se passar, o compute para até o dia seguinte (dados ficam). Contas inativas por muito tempo podem
   ser apagadas; aí é recarregar o volume e rodar o build de novo.
