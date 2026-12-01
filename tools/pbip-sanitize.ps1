@@ -18,8 +18,10 @@ $pbi = Join-Path $raiz 'powerbi'
 $phHost = 'dbc-xxxxxxxx-xxxx.cloud.databricks.com'
 $phPath = '/sql/1.0/warehouses/0000000000000000'
 
+$casa = if ($env:USERPROFILE) { $env:USERPROFILE } else { $HOME }  # Windows ou Linux (CI)
+
 function Get-ValoresReais {
-    $cfg = Join-Path $env:USERPROFILE '.databrickscfg'
+    $cfg = Join-Path $casa '.databrickscfg'
     $hostReal = $null
     if (Test-Path $cfg) {
         $bloco = Get-Content $cfg | Select-String -Pattern "^\[$Perfil\]" -Context 0, 4
@@ -30,19 +32,20 @@ function Get-ValoresReais {
     }
     $pathReal = $null
     try {
+        if (-not (Get-Command databricks -ErrorAction SilentlyContinue)) { throw 'sem CLI' }
         $wh = & databricks warehouses list -p $Perfil -o json 2>$null | ConvertFrom-Json
         $lista = @($wh)
         if ($wh.PSObject.Properties.Name -contains 'warehouses') { $lista = @($wh.warehouses) }
         if ($lista.Count -gt 0) { $pathReal = "/sql/1.0/warehouses/$($lista[0].id)" }
     } catch { }
     $extras = @()
-    $sens = Join-Path $raiz 'tools\sensiveis.local.txt'
+    $sens = Join-Path (Join-Path $raiz 'tools') 'sensiveis.local.txt'
     if (Test-Path $sens) { $extras = Get-Content $sens | Where-Object { $_ -and -not $_.StartsWith('#') } }
     return @{ Host = $hostReal; Path = $pathReal; Extras = $extras }
 }
 
 $arquivos = Get-ChildItem -Path $pbi -Recurse -File -Include *.tmdl, *.json, *.pbir, *.pbism, *.pbip |
-    Where-Object { $_.FullName -notmatch '\\\.pbi\\' -and $_.FullName -notmatch 'sanitize-backup' }
+    Where-Object { $_.FullName -notmatch '[\\/]\.pbi[\\/]' -and $_.FullName -notmatch 'sanitize-backup' }
 $v = Get-ValoresReais
 
 if ($Modo -eq 'restaurar') {
