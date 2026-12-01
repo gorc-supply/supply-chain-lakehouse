@@ -1,0 +1,12 @@
+# Profile fictício só para o CI: `dbt parse` não abre conexão. Nenhum valor aqui é real.
+supply_chain_lakehouse:
+  target: ci
+  outputs:
+    ci:
+      type: databricks
+      host: dbc-xxxxxxxx-xxxx.cloud.databricks.com
+      http_path: /sql/1.0/warehouses/0000000000000000
+      token: token-ficticio-do-ci
+      catalog: workspace
+      schema: m5_ci
+      threads: 1

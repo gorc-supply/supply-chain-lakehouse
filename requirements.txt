@@ -1,0 +1,13 @@
+# Versões fixadas em 01/12/2026 (ADR-002). Instale num venv fora do OneDrive:
+#   uv venv %USERPROFILE%\.venvs\supply-chain-lakehouse --python 3.12
+#   uv pip install --python %USERPROFILE%\.venvs\supply-chain-lakehouse\Scripts\python.exe -r requirements.txt
+dbt-core==1.12.7
+dbt-databricks==1.13.1
+dbt-adapters==1.24.6
+dbt-common==1.38.0
+dbt-spark==1.10.3
+databricks-sql-connector[pyarrow]==4.9.0
+databricks-sdk==0.157.0
+pyarrow==26.0.1
+sqlfluff==4.5.0
+kaggle==2.2.5

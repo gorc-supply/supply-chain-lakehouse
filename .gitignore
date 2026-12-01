@@ -1,0 +1,66 @@
+# Prompts de trabalho (locais, não vão para o GitHub)
+PROMPT.md
+superprompt-*.md
+PROMPT-*.md
+
+# Credenciais e variáveis de ambiente
+.env
+.env.*
+!.env.example
+*.local.json
+*.local.yml
+profiles.yml
+!dbt/profiles.example.yml
+!dbt/ci/profiles.yml
+kaggle.json
+access_token
+.databrickscfg
+.databricks/
+
+# Dados (M5 fica em %USERPROFILE%\dados\m5, nunca no repo)
+*.csv
+!docs/resultados/*.csv
+*.zip
+*.parquet
+data/
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# Power BI (PBIP): cache e configurações locais
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix.bak
+powerbi/**/*.abf
+powerbi/.sanitize-backup/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ruff_cache/
+.pytest_cache/
+
+# Navegador / sessões
+.playwright/
+storageState*.json
+*.har
+
+# Prints de trabalho
+images/*.ocr.png
+images/_*.png
+_trabalho/
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.log

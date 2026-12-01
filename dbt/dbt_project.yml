@@ -1,0 +1,70 @@
+name: supply_chain_lakehouse
+version: "1.0.0"
+config-version: 2
+profile: supply_chain_lakehouse
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+docs-paths: ["models", "docs"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages", "logs"]
+
+flags:
+  require_generic_test_arguments_property: true
+
+vars:
+  # --- Recorte de dados (ADR-001) ---------------------------------------------------------------
+  # Estados do M5 que entram no staging. Padrão: só a Califórnia (4 lojas).
+  m5_estados: ["CA"]
+  # Lojas específicas (piloto). Lista vazia = todas as lojas dos estados acima.
+  m5_lojas: []
+  # Arquivo de vendas usado como fonte: 'validation' (até d_1913) ou 'evaluation' (até d_1941).
+  # A troca de validation -> evaluation demonstra o incremental do fct_vendas_diarias.
+  m5_fonte_vendas: "evaluation"
+
+  # --- Convenções de classificação (não são lei; ver docs/metricas.md) --------------------------
+  # ABC por participação acumulada do valor nas últimas N semanas
+  abc_janela_semanas: 52
+  abc_limite_a: 0.80
+  abc_limite_b: 0.95
+  # XYZ pelo coeficiente de variação da demanda semanal
+  xyz_limite_x: 0.5
+  xyz_limite_y: 1.0
+  # Syntetos-Boylan (Syntetos, Boylan e Croston, 2005)
+  sb_corte_adi: 1.32
+  sb_corte_cv2: 0.49
+  # Grão da intermitência: 'diario' ou 'semanal'
+  intermitencia_grao: "diario"
+
+  # --- Sazonalidade e preço ----------------------------------------------------------------------
+  # Linha de base do uplift: mesmo dia da semana nas N semanas anteriores sem evento
+  uplift_semanas_base: 4
+  # Janela (semanas) antes e depois de uma mudança de preço
+  preco_janela_semanas: 4
+  # Mudança mínima de preço (fração) para contar como evento de preço
+  preco_mudanca_minima: 0.05
+
+  # --- Indicadores simulados (prefixo sim_; o M5 não tem estoque) -------------------------------
+  sim_lead_time_dias: 7
+  sim_nivel_servico_z: 1.65
+
+models:
+  supply_chain_lakehouse:
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+
+tests:
+  supply_chain_lakehouse:
+    +severity: error
