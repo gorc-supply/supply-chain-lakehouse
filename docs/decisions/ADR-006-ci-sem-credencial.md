@@ -25,6 +25,15 @@ funcionasse sem conexão.
   `gh secret set` pela entrada padrão. Tentei gerar o token pela API do Databricks para encurtar o passo; a política
   de segurança da minha sessão barrou a criação automática de credencial, e o fluxo voltou ao que o PROMPT previa.
 
+## Execução de evidência (01/12/2026)
+
+O token foi gerado na interface com o escopo `sql` em **"Read + Restricted query + Write"**. O preset "BI Tools" só tem
+leitura; escolher a opção com escrita muda a tela para "Other APIs", com o `sql` como único escopo. O dbt precisa de
+escrita para criar as tabelas. O workflow rodou uma vez com `lojas = [CA_1]`:
+[execução 46693290241](https://github.com/gorc-supply/supply-chain-lakehouse/actions/runs/46693290241), **121 OK, 0
+erros, 2 no-op (exposures), 3 min 16 s de dbt** (4 min 6 s de job). O token vale 7 dias; depois disso o workflow falha na
+autenticação até um token novo ser cadastrado com o mesmo script.
+
 ## O que aprendi no caminho (registrado nos commits)
 
 - Um `--vars "{m5_lojas: ...}"` solto no `run:` quebrou o YAML (`: ` dentro de escalar simples). O workflow não

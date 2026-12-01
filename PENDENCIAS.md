@@ -12,7 +12,7 @@
 | 5 · Intermediate e marts | ✅ | estrela, fato incremental (validation → evaluation: +853.720 linhas), 10 marts + 1 simulado |
 | 6 · Testes e docs | ✅ | 93 genéricos + 5 singulares + 1 unit test, docs de todas as colunas, `metricas.md`, `sql-explicado/`, Query Profile, exposures, site no Pages |
 | 7 · Power BI | ✅ | PBIP por código, 23 medidas, 3 páginas, OAuth com o conector Databricks, PDF, prints e vídeo automatizados ([ADR-005](docs/decisions/ADR-005-power-bi.md)) |
-| 8 · CI | ⚠️ | CI verde e Pages publicado; o workflow manual depende dos secrets (ver pendência 1) |
+| 8 · CI | ✅ | CI verde, Pages publicado, workflow manual executado uma vez: 121 OK em 3 min 16 s com `CA_1` ([ADR-006](docs/decisions/ADR-006-ci-sem-credencial.md)) |
 | 9 · Estudo | ✅ | 30 exercícios, 30 soluções executadas com status ok |
 | 10 · README e portfólio | ✅ | README, posts e cards, 13 prints verificados por OCR |
 | 11 · Relatório | ✅ | este arquivo |
@@ -42,7 +42,7 @@
 - Site do dbt docs sanitizado: o `catalog.json` trazia o ID da conta nas propriedades das tabelas; o
   `tools/sanitizar_dbt_docs.py` corta e confere antes de publicar.
 - Todos os commits com `348834311+gorc-supply@users.noreply.github.com` (conferido pelo `check-secrets` em todo o histórico).
-- Nenhum token gravado em disco: CLI, dbt e Power BI usam OAuth. O token do Kaggle só existiu na memória da janela de download.
+- Nenhum token gravado em disco: CLI, dbt e Power BI usam OAuth; o único token (CI, 7 dias) foi direto do prompt oculto para os secrets do GitHub. O token do Kaggle só existiu na memória da janela de download.
 
 ## Decisões que tomei sozinho
 
@@ -57,24 +57,23 @@
 
 ## Pendências que dependem de você
 
-1. **Secrets do CI e uma execução do workflow manual** (≈ 5 min). Gerar o token (Settings → Developer → Access tokens,
-   nome `supply-chain-lakehouse-ci`, 7 dias, escopo BI Tools com `sql` em "Read + Restricted query + Write"), rodar
-   `powershell -ExecutionPolicy Bypass -File tools/cadastrar-secrets-ci.ps1` e colar o token. Depois:
-   `gh workflow run dbt-build-manual.yml -R gorc-supply/supply-chain-lakehouse` (gasta um pouco da cota do dia).
-2. **Amostras de dados no repositório** (decisão, ≈ 2 min). As regras do M5 proíbem redistribuir os dados
+1. **Amostras de dados no repositório** (decisão, ≈ 2 min). As regras do M5 proíbem redistribuir os dados
    ([ADR-007](docs/decisions/ADR-007-uso-dos-dados-m5.md)). Não há nenhum arquivo do M5 no repo, mas o print
    `images/02-tabelas-raw.png` mostra 14 linhas da tabela raw e `docs/sql-explicado/` tem amostras de poucas linhas.
    Eu considero ilustração; se você preferir o lado conservador, me peça para trocar o print 02 por um da lista de
    tabelas sem a aba de amostra e resumir as amostras.
-3. **Verificação pelo LinkedIn na Free Edition** (opcional, ≈ 3 min). Não foi preciso: nenhuma execução bateu na cota.
+2. **Verificação pelo LinkedIn na Free Edition** (opcional, ≈ 3 min). Não foi preciso: nenhuma execução bateu na cota.
    Vale fazer se você for usar mais o workspace (o botão "Verify identity" fica no topo).
-4. **Publicar o portfólio** (≈ 15 min): revisar o README no GitHub, postar [o post em português](docs/portfolio/post-linkedin-pt.md)
+3. **Publicar o portfólio** (≈ 15 min): revisar o README no GitHub, postar [o post em português](docs/portfolio/post-linkedin-pt.md)
    (ou [em inglês](docs/portfolio/post-linkedin-en.md)) com o print 12 ou o vídeo, e atualizar o card no seu site com
    [card-site-pt.md](docs/portfolio/card-site-pt.md) / [card-site-en.md](docs/portfolio/card-site-en.md) (outro prompt).
-5. **Conta inativa** (lembrete): a Free Edition pode apagar contas sem uso por muito tempo. Se acontecer, o README tem o
+4. **Conta inativa** (lembrete): a Free Edition pode apagar contas sem uso por muito tempo. Se acontecer, o README tem o
    passo a passo para recarregar (≈ 40 min, a maior parte no download do Kaggle).
-6. **Estudo** (contínuo): começar por [estudo/README.md](estudo/README.md) e marcar em [estudo/progresso.md](estudo/progresso.md).
+5. **Estudo** (contínuo): começar por [estudo/README.md](estudo/README.md) e marcar em [estudo/progresso.md](estudo/progresso.md).
    Para ajuda, peça ao Claude no modo tutor (dicas em níveis, sem a solução).
+
+6. **Token do CI vence em 08/12/2026** (só se quiser rodar o workflow manual de novo, ≈ 3 min): gerar outro token
+   igual (escopo `sql` em "Read + Restricted query + Write") e rodar `tools/cadastrar-secrets-ci.ps1`.
 
 Limpeza local opcional: o perfil do Chrome do projeto fica em `%LOCALAPPDATA%\supply-chain-lakehouse-playwright\chrome`
 (com a sessão do Databricks); apague quando não for mais tirar prints.
