@@ -1,0 +1,598 @@
+version: 2
+
+models:
+  # ------------------------------------------------------------------ estrela
+  - name: dim_item
+    description: Dimensão de itens do recorte, um registro por item.
+    columns:
+      - name: item_id
+        description: Item (chave).
+        data_tests: [unique, not_null]
+      - name: departamento_id
+        description: Departamento (FOODS_1 ... HOUSEHOLD_2).
+        data_tests: [not_null]
+      - name: categoria_id
+        description: Categoria.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [FOODS, HOBBIES, HOUSEHOLD]
+      - name: numero_departamento
+        description: Número do departamento dentro da categoria.
+
+  - name: dim_loja
+    description: Dimensão de lojas do recorte, um registro por loja.
+    columns:
+      - name: loja_id
+        description: Loja (chave).
+        data_tests: [unique, not_null]
+      - name: estado_id
+        description: Sigla do estado.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [CA, TX, WI]
+      - name: estado_nome
+        description: Nome do estado.
+
+  - name: dim_calendario
+    description: Dimensão de calendário, um registro por dia do M5 (d_1 a d_1969).
+    columns:
+      - name: data
+        description: Dia (chave).
+        data_tests: [unique, not_null]
+      - name: dia_m5
+        description: Dia no M5 (d_N).
+      - name: numero_dia_m5
+        description: Parte numérica do dia no M5.
+      - name: semana_walmart
+        description: Semana Walmart (sábado a sexta).
+      - name: data_inicio_semana_walmart
+        description: Sábado que abre a semana Walmart.
+      - name: data_fim_semana_walmart
+        description: Sexta que fecha a semana Walmart.
+      - name: dia_semana_m5
+        description: Dia da semana do M5 (1 = sábado).
+      - name: dia_semana_nome
+        description: Nome do dia da semana.
+      - name: ordem_dia_semana
+        description: Ordem do dia da semana começando na segunda (1) até domingo (7), para ordenar gráficos.
+      - name: mes
+        description: Mês.
+      - name: ano
+        description: Ano.
+      - name: mes_inicio
+        description: Primeiro dia do mês.
+      - name: tem_evento
+        description: Dia com evento.
+      - name: evento_nome_1
+        description: Primeiro evento.
+      - name: evento_tipo_1
+        description: Tipo do primeiro evento.
+      - name: evento_nome_2
+        description: Segundo evento.
+      - name: evento_tipo_2
+        description: Tipo do segundo evento.
+      - name: snap_ca
+        description: SNAP liberado na Califórnia.
+      - name: snap_tx
+        description: SNAP liberado no Texas.
+      - name: snap_wi
+        description: SNAP liberado em Wisconsin.
+
+  - name: fct_vendas_diarias
+    description: >
+      Fato de vendas diárias por item, loja e dia (incremental, merge pela chave item × loja × data, liquid
+      clustering por loja e data). {{ doc('aviso_sem_estoque') }}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [item_id, loja_id, data]
+    columns:
+      - name: serie_id
+        description: Série (item × loja).
+        data_tests: [not_null]
+      - name: item_id
+        description: Item.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_item')
+                field: item_id
+      - name: departamento_id
+        description: Departamento.
+      - name: categoria_id
+        description: Categoria.
+      - name: loja_id
+        description: Loja.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_loja')
+                field: loja_id
+      - name: estado_id
+        description: Estado da loja.
+      - name: data
+        description: Dia.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_calendario')
+                field: data
+      - name: semana_walmart
+        description: Semana Walmart.
+      - name: unidades
+        description: Unidades vendidas no dia.
+        data_tests: [not_null]
+      - name: preco_venda
+        description: Preço da semana (nulo quando o item não tinha preço na loja).
+      - name: receita
+        description: unidades × preco_venda.
+      - name: tem_evento
+        description: Dia com evento.
+      - name: evento_nome_1
+        description: Primeiro evento.
+      - name: evento_tipo_1
+        description: Tipo do primeiro evento.
+      - name: evento_nome_2
+        description: Segundo evento.
+      - name: evento_tipo_2
+        description: Tipo do segundo evento.
+      - name: snap_ativo
+        description: SNAP liberado no estado da loja.
+      - name: antes_lancamento
+        description: Dia anterior à primeira venda da série.
+        data_tests: [not_null]
+      - name: _carregado_em
+        description: Instante em que a linha entrou no fato (mostra o que veio no build completo e o que veio no incremental).
+
+  # ------------------------------------------------------------------ demanda
+  - name: mart_demanda_semanal
+    description: >
+      Demanda semanal por série com médias móveis de 4 e 13 semanas, variação contra a semana anterior (LAG),
+      acumulado no ano e ranking dentro da categoria na loja (DENSE_RANK).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [serie_id, semana_walmart]
+    columns:
+      - name: serie_id
+        description: Série.
+        data_tests: [not_null]
+      - name: item_id
+        description: Item.
+      - name: departamento_id
+        description: Departamento.
+      - name: categoria_id
+        description: Categoria.
+      - name: loja_id
+        description: Loja.
+      - name: estado_id
+        description: Estado.
+      - name: semana_walmart
+        description: Semana Walmart.
+        data_tests: [not_null]
+      - name: data_inicio_semana
+        description: Primeiro dia da semana com dado.
+      - name: data_fim_semana
+        description: Último dia da semana com dado.
+      - name: ano_semana
+        description: Ano do primeiro dia da semana (o acumulado reinicia por ele).
+      - name: semana_completa
+        description: A semana tem os 7 dias.
+      - name: unidades
+        description: Unidades na semana.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: receita
+        description: Receita na semana.
+      - name: preco_medio
+        description: Preço da semana.
+      - name: dias_com_venda
+        description: Dias com venda na semana.
+      - name: semana_com_evento
+        description: Semana com pelo menos um evento.
+      - name: media_movel_4s
+        description: Média móvel de unidades nas últimas 4 semanas (incluindo a atual).
+      - name: media_movel_13s
+        description: Média móvel de 13 semanas; nula até a série ter 13 semanas.
+      - name: unidades_semana_anterior
+        description: Unidades da semana anterior (LAG).
+      - name: variacao_unidades
+        description: unidades - unidades_semana_anterior.
+      - name: variacao_pct
+        description: Variação percentual contra a semana anterior (nula se a anterior teve zero).
+      - name: unidades_acumuladas_ano
+        description: Unidades acumuladas no ano da semana.
+      - name: ranking_unidades_categoria_loja
+        description: Posição da série em unidades dentro da categoria e loja na semana (DENSE_RANK, 1 = maior).
+
+  - name: mart_demanda_semanal_categoria
+    description: Demanda semanal agregada por loja e categoria, para o Power BI (médias móveis e variação contra o ano anterior).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [loja_id, categoria_id, semana_walmart]
+    columns:
+      - name: loja_id
+        description: Loja.
+      - name: estado_id
+        description: Estado.
+      - name: categoria_id
+        description: Categoria.
+      - name: semana_walmart
+        description: Semana Walmart.
+      - name: data_inicio_semana
+        description: Primeiro dia da semana.
+      - name: semana_completa
+        description: Semana com 7 dias de dado.
+      - name: unidades
+        description: Unidades da categoria na loja na semana.
+      - name: receita
+        description: Receita da categoria na loja na semana.
+      - name: series_ativas
+        description: Séries já lançadas na semana.
+      - name: media_movel_4s
+        description: Média móvel de 4 semanas.
+      - name: media_movel_13s
+        description: Média móvel de 13 semanas.
+      - name: unidades_ano_anterior
+        description: Unidades da mesma semana 52 semanas antes (LAG 52).
+      - name: variacao_ano_pct
+        description: Variação contra a mesma semana do ano anterior.
+
+  # ------------------------------------------------------------------ classificação
+  - name: mart_abc_xyz
+    description: >
+      Classificação ABC (valor) e XYZ (variabilidade) por série, nas últimas 52 semanas completas, ABC dentro de
+      cada loja. {{ doc('metrica_abc') }} {{ doc('metrica_xyz') }}
+    columns:
+      - name: serie_id
+        description: Série.
+        data_tests: [unique, not_null]
+      - name: item_id
+        description: Item.
+      - name: departamento_id
+        description: Departamento.
+      - name: categoria_id
+        description: Categoria.
+      - name: loja_id
+        description: Loja.
+      - name: estado_id
+        description: Estado.
+      - name: semanas_na_janela
+        description: Semanas da série dentro da janela (menos de 52 para itens lançados dentro dela).
+      - name: unidades_janela
+        description: Unidades na janela.
+      - name: valor_janela
+        description: Receita (unidades × preço) na janela; é o "valor" do ABC.
+      - name: participacao_valor
+        description: Fatia do valor da loja que a série representa.
+      - name: participacao_acumulada
+        description: Participação acumulada até esta série, do maior para o menor valor (window SUM).
+      - name: posicao_valor_loja
+        description: Posição da série no ranking de valor da loja (ROW_NUMBER).
+      - name: decil_valor_loja
+        description: Decil de valor dentro da loja (NTILE(10), 1 = 10% mais valiosas).
+      - name: media_semanal
+        description: Média semanal de unidades na janela.
+      - name: desvio_semanal
+        description: Desvio padrão populacional semanal de unidades na janela.
+      - name: cv_semanal
+        description: Coeficiente de variação semanal (desvio / média), base do XYZ.
+      - name: classe_abc
+        description: "{{ doc('metrica_abc') }}"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [A, B, C]
+      - name: classe_xyz
+        description: "{{ doc('metrica_xyz') }}"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [X, Y, Z]
+      - name: classe_abc_xyz
+        description: Combinação das duas classes (AX ... CZ).
+
+  - name: mart_abc_xyz_matriz
+    description: Matriz ABC × XYZ por loja feita com PIVOT. Linhas = classe ABC; colunas = número de séries e fatia do valor em X, Y e Z.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [loja_id, classe_abc]
+    columns:
+      - name: loja_id
+        description: Loja.
+      - name: classe_abc
+        description: Classe ABC (linha da matriz).
+      - name: x_series
+        description: Séries na célula ABC × X.
+      - name: x_participacao_valor
+        description: Fatia do valor da loja na célula ABC × X.
+      - name: y_series
+        description: Séries na célula ABC × Y.
+      - name: y_participacao_valor
+        description: Fatia do valor da loja na célula ABC × Y.
+      - name: z_series
+        description: Séries na célula ABC × Z.
+      - name: z_participacao_valor
+        description: Fatia do valor da loja na célula ABC × Z.
+
+  - name: mart_intermitencia
+    description: >
+      Padrão de demanda de cada série pela classificação de Syntetos-Boylan, nos grãos diário e semanal, a partir
+      da primeira venda. {{ doc('metrica_syntetos_boylan') }}
+    columns:
+      - name: serie_id
+        description: Série.
+        data_tests: [unique, not_null]
+      - name: item_id
+        description: Item.
+      - name: categoria_id
+        description: Categoria.
+      - name: loja_id
+        description: Loja.
+      - name: data_primeira_venda
+        description: Primeiro dia com venda.
+      - name: dias_desde_primeira_venda
+        description: Dias de histórico a partir da primeira venda.
+      - name: dias_com_venda
+        description: Dias com venda > 0.
+      - name: pct_dias_com_venda
+        description: Fração dos dias (desde a primeira venda) com venda.
+      - name: unidades_total
+        description: Unidades vendidas desde a primeira venda.
+      - name: media_unidades_nao_nulas
+        description: Média de unidades nos dias com venda.
+      - name: adi_diario
+        description: "{{ doc('metrica_adi') }} Grão diário."
+      - name: cv2_diario
+        description: "{{ doc('metrica_cv2') }} Grão diário."
+      - name: classe_sb_diaria
+        description: Classe de Syntetos-Boylan no grão diário.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [smooth, erratic, intermittent, lumpy, sem_historico]
+      - name: adi_semanal
+        description: ADI no grão semanal (intervalo médio em semanas).
+      - name: cv2_semanal
+        description: CV² dos tamanhos semanais não nulos.
+      - name: classe_sb_semanal
+        description: Classe de Syntetos-Boylan no grão semanal.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [smooth, erratic, intermittent, lumpy, sem_historico]
+      - name: grao_classe_sb
+        description: Grão usado na coluna classe_sb (var intermitencia_grao).
+      - name: classe_sb
+        description: Classe de Syntetos-Boylan no grão escolhido pela var intermitencia_grao (padrão diário).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [smooth, erratic, intermittent, lumpy, sem_historico]
+
+  # ------------------------------------------------------------------ eventos, SNAP e preço
+  - name: mart_sazonalidade_dia_semana
+    description: "Índice de dia da semana por estado e categoria. {{ doc('metrica_indice_dia_semana') }}"
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [estado_id, categoria_id, dia_semana_nome]
+    columns:
+      - name: estado_id
+        description: Estado.
+      - name: categoria_id
+        description: Categoria.
+      - name: dia_semana_nome
+        description: Dia da semana.
+      - name: ordem_dia_semana
+        description: Ordem começando na segunda-feira.
+      - name: dias_observados
+        description: Dias usados na média (sem os dias de loja fechada).
+      - name: media_unidades_dia_semana
+        description: Média diária de unidades naquele dia da semana.
+      - name: media_unidades_geral
+        description: Média das 7 médias de dia da semana.
+      - name: indice_dia_semana
+        description: "{{ doc('metrica_indice_dia_semana') }}"
+      - name: ranking_dia_semana
+        description: Posição do dia da semana em volume (1 = maior).
+
+  - name: mart_uplift_eventos
+    description: "Uplift de cada dia com evento contra a linha de base. {{ doc('metrica_uplift_evento') }}"
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [estado_id, categoria_id, data]
+    columns:
+      - name: estado_id
+        description: Estado.
+      - name: categoria_id
+        description: Categoria.
+      - name: data
+        description: Dia do evento.
+      - name: ano
+        description: Ano.
+      - name: dia_semana_nome
+        description: Dia da semana do evento.
+      - name: evento_nome
+        description: Evento principal do dia.
+      - name: evento_tipo
+        description: Tipo do evento principal.
+      - name: evento_nome_secundario
+        description: Segundo evento no mesmo dia, se houver.
+      - name: snap_ativo
+        description: SNAP liberado no dia (outro fator que mexe no volume).
+      - name: loja_fechada
+        description: Loja fechada no dia (Natal).
+      - name: unidades
+        description: Unidades no dia do evento.
+      - name: unidades_base
+        description: Linha de base (média do mesmo dia da semana nas semanas anteriores sem evento).
+      - name: dias_na_base
+        description: Quantos dias entraram na linha de base (2 a 4).
+      - name: uplift_pct
+        description: "{{ doc('metrica_uplift_evento') }}"
+
+  - name: mart_efeito_snap
+    description: "Efeito do SNAP por estado e categoria. {{ doc('metrica_efeito_snap') }}"
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [estado_id, categoria_id]
+    columns:
+      - name: estado_id
+        description: Estado.
+      - name: categoria_id
+        description: Categoria.
+      - name: dias_com_snap
+        description: Dias com SNAP considerados (sem evento, loja aberta).
+      - name: dias_sem_snap
+        description: Dias sem SNAP considerados.
+      - name: media_diaria_com_snap
+        description: Média diária de unidades com SNAP (média das médias por dia da semana).
+      - name: media_diaria_sem_snap
+        description: Média diária de unidades sem SNAP (média das médias por dia da semana).
+      - name: efeito_snap_pct
+        description: "{{ doc('metrica_efeito_snap') }}"
+      - name: efeito_snap_min_dia_semana
+        description: Menor efeito entre os 7 dias da semana.
+      - name: efeito_snap_max_dia_semana
+        description: Maior efeito entre os 7 dias da semana.
+
+  - name: mart_preco_volume
+    description: "Mudanças de preço e o volume antes e depois. {{ doc('metrica_elasticidade') }}"
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [serie_id, semana_mudanca]
+    columns:
+      - name: serie_id
+        description: Série.
+      - name: item_id
+        description: Item.
+      - name: departamento_id
+        description: Departamento.
+      - name: categoria_id
+        description: Categoria.
+      - name: loja_id
+        description: Loja.
+      - name: estado_id
+        description: Estado.
+      - name: semana_mudanca
+        description: Semana Walmart em que o preço mudou.
+      - name: data_mudanca
+        description: Primeiro dia da semana da mudança.
+      - name: preco_antes
+        description: Preço da semana anterior.
+      - name: preco_depois
+        description: Preço da semana da mudança.
+      - name: variacao_preco_pct
+        description: Variação do preço.
+      - name: direcao_preco
+        description: aumento ou reducao.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [aumento, reducao]
+      - name: media_unidades_antes
+        description: Média semanal de unidades nas 4 semanas antes da mudança.
+      - name: media_unidades_depois
+        description: Média semanal de unidades nas 4 semanas a partir da mudança.
+      - name: variacao_volume_pct
+        description: Variação da média semanal de unidades.
+      - name: elasticidade_arco
+        description: "{{ doc('metrica_elasticidade') }}"
+
+  # ------------------------------------------------------------------ consumo externo
+  - name: mart_forecast_input
+    description: >
+      Entrada do Forecast Lab: série longa por item, loja e dia com unidades, preço, eventos, SNAP e calendário.
+      Contrato em docs/contrato-forecast-lab.md. View sobre o fct_vendas_diarias.
+    columns:
+      - name: serie_id
+        description: Série (item × loja).
+      - name: item_id
+        description: Item.
+      - name: departamento_id
+        description: Departamento.
+      - name: categoria_id
+        description: Categoria.
+      - name: loja_id
+        description: Loja.
+      - name: estado_id
+        description: Estado.
+      - name: data
+        description: Dia.
+      - name: unidades
+        description: Unidades vendidas (alvo do forecast).
+      - name: preco_venda
+        description: Preço da semana (nulo antes do item ter preço na loja).
+      - name: tem_evento
+        description: Dia com evento.
+      - name: evento_nome_1
+        description: Primeiro evento.
+      - name: evento_tipo_1
+        description: Tipo do primeiro evento.
+      - name: evento_nome_2
+        description: Segundo evento.
+      - name: evento_tipo_2
+        description: Tipo do segundo evento.
+      - name: snap_ativo
+        description: SNAP no estado da loja.
+      - name: dia_semana_m5
+        description: Dia da semana do M5 (1 = sábado).
+      - name: dia_semana_nome
+        description: Nome do dia da semana.
+      - name: mes
+        description: Mês.
+      - name: ano
+        description: Ano.
+      - name: semana_walmart
+        description: Semana Walmart.
+      - name: antes_lancamento
+        description: Dia antes da primeira venda da série (o Forecast Lab deve descartar ou tratar à parte).
+
+  - name: sim_estoque_seguranca
+    description: >
+      SIMULADO (o M5 não tem estoque). Estoque de segurança teórico SS = z × σ × √LT com premissas explícitas
+      (vars sim_lead_time_dias e sim_nivel_servico_z). Serve só para mostrar como a classe de demanda muda a
+      política: a fórmula supõe demanda aproximadamente normal e é marcada como inadequada para séries
+      intermittent e lumpy.
+    columns:
+      - name: serie_id
+        description: Série.
+        data_tests: [unique, not_null]
+      - name: item_id
+        description: Item.
+      - name: categoria_id
+        description: Categoria.
+      - name: loja_id
+        description: Loja.
+      - name: classe_sb
+        description: Classe de Syntetos-Boylan da série.
+      - name: sim_lead_time_dias
+        description: SIMULADO. Lead time assumido, em dias.
+      - name: sim_nivel_servico_z
+        description: SIMULADO. Fator z do nível de serviço assumido.
+      - name: media_diaria
+        description: Média diária de unidades desde a primeira venda.
+      - name: desvio_diario
+        description: Desvio padrão diário de unidades desde a primeira venda.
+      - name: sim_estoque_seguranca_unidades
+        description: SIMULADO. Estoque de segurança teórico em unidades.
+      - name: sim_estoque_seguranca_dias
+        description: SIMULADO. Estoque de segurança teórico em dias de demanda média.
+      - name: sim_formula_adequada
+        description: SIMULADO. Falso para séries intermittent/lumpy/sem_historico, onde a fórmula normal não serve.

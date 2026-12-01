@@ -1,0 +1,162 @@
+version: 2
+
+models:
+  - name: int_m5__primeira_venda
+    description: >
+      Primeira e última venda (unidades > 0) de cada série. Os zeros antes da primeira venda são tratados como
+      "item ainda não lançado na loja" e saem das métricas de intermitência e variabilidade.
+    columns:
+      - name: serie_id
+        description: Série (item_id + '_' + loja_id).
+        data_tests: [unique, not_null]
+      - name: item_id
+        description: Item.
+      - name: loja_id
+        description: Loja.
+      - name: data_primeira_venda
+        description: Primeiro dia com unidades > 0.
+        data_tests: [not_null]
+      - name: data_ultima_venda
+        description: Último dia com unidades > 0.
+      - name: dias_com_venda
+        description: Quantidade de dias com unidades > 0 no período inteiro.
+
+  - name: int_m5__vendas_diarias_enriquecidas
+    description: >
+      Vendas diárias + preço da semana + eventos + SNAP do estado da loja + marca de antes do lançamento.
+      View: quem materializa é o fct_vendas_diarias (incremental).
+    columns:
+      - name: serie_id
+        description: Série (item × loja).
+      - name: item_id
+        description: Item.
+      - name: departamento_id
+        description: Departamento.
+      - name: categoria_id
+        description: Categoria.
+      - name: loja_id
+        description: Loja.
+      - name: estado_id
+        description: Estado da loja.
+      - name: data
+        description: Dia.
+      - name: dia_m5
+        description: Dia no M5 (d_N).
+      - name: semana_walmart
+        description: Semana Walmart do dia.
+      - name: dia_semana_m5
+        description: Dia da semana do M5 (1 = sábado).
+      - name: dia_semana_nome
+        description: Nome do dia da semana.
+      - name: mes
+        description: Mês.
+      - name: ano
+        description: Ano.
+      - name: unidades
+        description: Unidades vendidas.
+      - name: preco_venda
+        description: Preço de venda da semana (nulo quando o item não tinha preço na loja naquela semana).
+      - name: receita
+        description: unidades × preco_venda.
+      - name: tem_evento
+        description: Dia com evento.
+      - name: evento_nome_1
+        description: Primeiro evento do dia.
+      - name: evento_tipo_1
+        description: Tipo do primeiro evento.
+      - name: evento_nome_2
+        description: Segundo evento do dia.
+      - name: evento_tipo_2
+        description: Tipo do segundo evento.
+      - name: snap_ativo
+        description: Dia com SNAP liberado no estado da loja.
+      - name: antes_lancamento
+        description: Dia anterior à primeira venda da série (ou série que nunca vendeu).
+
+  - name: int_m5__vendas_semanais
+    description: >
+      Vendas por série e semana Walmart (sábado a sexta), a partir do fct_vendas_diarias, só a partir da
+      primeira venda da série. Inclui semanas com zero.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [serie_id, semana_walmart]
+    columns:
+      - name: serie_id
+        description: Série.
+        data_tests: [not_null]
+      - name: item_id
+        description: Item.
+      - name: departamento_id
+        description: Departamento.
+      - name: categoria_id
+        description: Categoria.
+      - name: loja_id
+        description: Loja.
+      - name: estado_id
+        description: Estado.
+      - name: semana_walmart
+        description: Semana Walmart.
+        data_tests: [not_null]
+      - name: data_inicio_semana
+        description: Primeiro dia da semana com dado da série.
+      - name: data_fim_semana
+        description: Último dia da semana com dado da série.
+      - name: dias_na_semana
+        description: Dias com dado na semana (7 = semana completa; menos que 7 no fim do arquivo validation ou na semana da primeira venda).
+      - name: unidades
+        description: Unidades vendidas na semana.
+      - name: receita
+        description: Receita da semana (unidades × preço).
+      - name: preco_medio
+        description: Preço médio da semana (o M5 tem um preço por semana, então é o próprio preço).
+      - name: dias_com_venda
+        description: Dias da semana com unidades > 0.
+      - name: semana_com_evento
+        description: A semana tem pelo menos um dia com evento.
+
+  - name: int_m5__vendas_diarias_estado_categoria
+    description: >
+      Total diário por estado e categoria, com eventos, SNAP e dia da semana. Base dos marts de sazonalidade,
+      eventos e SNAP.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [estado_id, categoria_id, data]
+    columns:
+      - name: estado_id
+        description: Estado.
+      - name: categoria_id
+        description: Categoria.
+      - name: data
+        description: Dia.
+      - name: unidades
+        description: Unidades vendidas no estado e categoria no dia.
+      - name: receita
+        description: Receita do dia.
+      - name: series_ativas
+        description: Séries já lançadas (depois da primeira venda) naquele dia.
+      - name: semana_walmart
+        description: Semana Walmart.
+      - name: dia_semana_nome
+        description: Nome do dia da semana.
+      - name: ordem_dia_semana
+        description: Ordem do dia da semana começando na segunda (1) até domingo (7).
+      - name: mes
+        description: Mês.
+      - name: ano
+        description: Ano.
+      - name: tem_evento
+        description: Dia com evento.
+      - name: evento_nome_1
+        description: Primeiro evento.
+      - name: evento_tipo_1
+        description: Tipo do primeiro evento.
+      - name: evento_nome_2
+        description: Segundo evento.
+      - name: evento_tipo_2
+        description: Tipo do segundo evento.
+      - name: snap_ativo
+        description: SNAP liberado no estado.
+      - name: loja_fechada
+        description: Venda total zero no estado no dia (no M5, o Natal).

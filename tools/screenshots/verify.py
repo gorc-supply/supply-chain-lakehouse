@@ -1,9 +1,9 @@
 """Segunda checagem dos prints: otimiza com Pillow, roda OCR (Tesseract) e grava images/VERIFICACAO.md.
 
-Uso: tools/.venv/Scripts/python.exe tools/screenshots/verify.py [--only 03,05]
+Uso: python tools/screenshots/verify.py [--only 03,05]
 
-Procura GUID, e-mail, *.onmicrosoft.com, URL de workspace (adb-<id>...) e, em memória, o e-mail, o tenant,
-o host e o ID do workspace e a parte local do e-mail. Nunca imprime nem grava o dado encontrado: só o tipo.
+Procura GUID, e-mail, host do workspace (*.cloud.databricks.com), HTTP path de warehouse, PAT e, em memória,
+os termos de tools/sensiveis.local.txt (host, IDs, e-mail e a parte local do e-mail). Nunca imprime nem grava o dado encontrado: só o tipo.
 A conferência visual de cada PNG continua obrigatória; o OCR é a segunda camada.
 """
 from __future__ import annotations
@@ -54,10 +54,12 @@ def achados(texto: str, ctx: dict) -> list[str]:
         hits.append("e-mail")
     if re.search(r"[A-Za-z0-9-]*[A-Za-z0-9]\.onmicrosoft\.com", texto.replace("********.onmicrosoft.com", "")):
         hits.append("tenant")
-    if re.search(r"adb-\d{6,}", texto):
+    if re.search(r"adb-\d{6,}", texto) or re.search(r"[A-Za-z0-9-]+\.cloud\.databricks\.com", texto.replace("dbc-****.cloud.databricks.com", "")):
         hits.append("URL do workspace")
+    if re.search(r"/sql/1\.0/warehouses/[0-9a-f]{8,}", texto) or re.search(r"dapi[0-9a-f]{20,}", texto):
+        hits.append("HTTP path/token")
     baixo = texto.lower()
-    for rotulo, termo in [("e-mail da conta", ctx["email"]), ("tenant id", ctx["tenant"]), ("ID do workspace", ctx["ws_id"])] + \
+    for rotulo, termo in [("e-mail da conta", ctx["email"])] + \
             [("termo sensível", x) for x in ctx["extras"]]:
         if termo and termo.lower() in baixo:
             hits.append(rotulo)

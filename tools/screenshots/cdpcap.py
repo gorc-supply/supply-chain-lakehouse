@@ -10,6 +10,7 @@ Uso (python do tools/.venv, a partir da raiz do repo):
   cdpcap.py click <filtro> "<texto>"          clique real de mouse no elemento visível com esse texto
   cdpcap.py xy <filtro> <x> <y>               clique real em coordenadas CSS
   cdpcap.py type <filtro> "<texto>"           digita no elemento com foco
+  cdpcap.py arquivo <filtro> <caminho>        entrega um arquivo local ao <input type=file> da página (upload pela UI)
   cdpcap.py key <filtro> <tecla>              Enter, Escape, Tab...
   cdpcap.py eval <filtro> "<js>"              executa JS e imprime o resultado (mascarado)
   cdpcap.py text <filtro>                     texto visível (mascarado)
@@ -28,7 +29,6 @@ import itertools
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import time
@@ -42,36 +42,27 @@ IMAGES = RAIZ / "images"
 PORTA = int(os.environ.get("CDP_PORT", "9333"))
 GUID_RE = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-WS_RE = re.compile(r"adb-\d+\.\d+\.azuredatabricks\.net")
-
-
-def _az(*args: str) -> str:
-    az = shutil.which("az") or shutil.which("az.cmd") or "az"
-    return subprocess.run([az, *args], check=True, capture_output=True, text=True).stdout.strip()
+WS_RE = re.compile(r"(adb-\d+\.\d+\.azuredatabricks\.net|[A-Za-z0-9-]+\.cloud\.databricks\.com)")
+SENSIVEIS = RAIZ / "tools" / "sensiveis.local.txt"
 
 
 def load_context() -> dict:
-    """Valores sensíveis da sessão, só em memória: e-mail, tenant, host e ID do workspace."""
-    acc = json.loads(_az("account", "show", "-o", "json"))
-    # cache local (ignorado pelo git): depois da limpeza o workspace não existe, mas o OCR ainda procura o host antigo
-    cache = Path(__file__).with_name("contexto.local.json")
-    try:
-        host = _az("databricks", "workspace", "show", "-g", "rg-dio-dbx-dev-brs-003", "-n", "dbw-dio-dbx-dev-brs-003",
-                   "--query", "workspaceUrl", "-o", "tsv")
-        cache.write_text(json.dumps({"host": host}), encoding="utf-8")
-    except subprocess.CalledProcessError:
-        host = json.loads(cache.read_text(encoding="utf-8"))["host"]
-    ws_id = host.split("-")[1].split(".")[0]
-    email = acc["user"]["name"]
-    local = email.split("@")[0]
-    extras = {acc["tenantId"], host, ws_id, local, local.replace("-", ""), local.replace("-", "").replace(".", "")}
-    return {"email": email, "tenant": acc["tenantId"], "host": host, "ws_id": ws_id,
+    """Valores sensíveis, só em memória, lidos de tools/sensiveis.local.txt (gerado por coletar_sensiveis.py)."""
+    termos = []
+    if SENSIVEIS.exists():
+        termos = [l.strip() for l in SENSIVEIS.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")]
+    emails = [t for t in termos if "@" in t]
+    extras = set(t for t in termos if "@" not in t)
+    for e in emails:
+        local = e.split("@")[0]
+        extras |= {local, local.replace(".", ""), local.replace("-", "")}
+    return {"email": emails[0] if emails else "", "tenant": "", "host": "", "ws_id": "",
             "extras": sorted((x for x in extras if x and len(x) >= 4), key=len, reverse=True)}
 
 
 def mascarar_texto(t: str, ctx: dict) -> str:
     t = t.replace(ctx["email"], "usuario@****")
-    t = WS_RE.sub("adb-****.azuredatabricks.net", t)
+    t = WS_RE.sub("dbc-****.cloud.databricks.com", t)
     for x in ctx["extras"]:
         t = re.sub(re.escape(x), "****", t, flags=re.I)
     t = EMAIL_RE.sub("usuario@****", t)
@@ -83,12 +74,12 @@ MASK_JS = r"""
   const guid = /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/g;
   const mail = /[A-Za-z0-9._%+#-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
   const tenant = /[A-Za-z0-9-]+\.onmicrosoft\.com/gi;
-  const wsurl = /adb-\d+\.\d+\.azuredatabricks\.net/g;
+  const wsurl = /(adb-\d+\.\d+\.azuredatabricks\.net|[A-Za-z0-9-]+\.cloud\.databricks\.com)/g;
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const fix = s => {
     let t = s;
     if (email) t = t.replace(new RegExp(esc(email), 'gi'), 'usuario@****');
-    t = t.replace(wsurl, 'adb-****.azuredatabricks.net').replace(tenant, '********.onmicrosoft.com').replace(mail, 'usuario@****');
+    t = t.replace(wsurl, 'dbc-****.cloud.databricks.com').replace(tenant, '********.onmicrosoft.com').replace(mail, 'usuario@****');
     for (const x of extras) if (x) t = t.replace(new RegExp(esc(x), 'gi'), '****');
     return t.replace(guid, 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
   };
@@ -193,6 +184,15 @@ def main() -> int:
     elif acao == "xy":
         aba.clicar_xy(float(args[1]), float(args[2]))
         print("clicado")
+    elif acao == "arquivo":
+        doc = aba.cmd("DOM.getDocument", depth=-1, pierce=True)
+        no = aba.cmd("DOM.querySelector", nodeId=doc["root"]["nodeId"], selector="[role=dialog] input[type=file]:not([webkitdirectory])")
+        if not no.get("nodeId"):
+            no = aba.cmd("DOM.querySelector", nodeId=doc["root"]["nodeId"], selector="input[type=file]")
+        if not no.get("nodeId"):
+            sys.exit("nenhum <input type=file> na página")
+        aba.cmd("DOM.setFileInputFiles", files=[str(Path(args[1]).resolve())], nodeId=no["nodeId"])
+        print("arquivo entregue ao input")
     elif acao == "type":
         aba.cmd("Input.insertText", text=args[1])
         print("digitado")
