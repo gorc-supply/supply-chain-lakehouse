@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  qualidade:
+    name: lint, parse e segredos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # o check-secrets confere o e-mail de todos os commits
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Instalar dependências fixadas
+        run: pip install -r requirements.txt
+
+      - name: sqlfluff (templater jinja com builtins do dbt, sem conexão)
+        run: sqlfluff lint dbt/models dbt/tests
+
+      - name: dbt deps
+        working-directory: dbt
+        run: dbt deps
+
+      - name: dbt parse (profile fictício; parse não conecta)
+        working-directory: dbt
+        run: dbt parse --profiles-dir ci --target ci
+
+      # dbt compile NÃO roda aqui: o staging de vendas lê as colunas d_* da tabela raw
+      # (adapter.get_columns_in_relation), e isso exige conexão. Ele roda no workflow manual (ADR-006).
+
+      - name: check-secrets
+        run: bash tools/check-secrets.sh
+
+      - name: .gitignore protege o que precisa
+        run: |
+          set -e
+          for f in PROMPT.md dbt/target/x dbt/logs/x dbt/dbt_packages/x powerbi/x/.pbi/localSettings.json \
+                   powerbi/x/.pbi/cache.abf kaggle.json tools/sensiveis.local.txt dados.csv profiles.yml .env; do
+            git check-ignore -q "$f" || { echo "não ignorado: $f"; exit 1; }
+          done
+          echo ".gitignore OK"
