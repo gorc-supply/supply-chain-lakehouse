@@ -42,7 +42,11 @@
 - Site do dbt docs sanitizado: o `catalog.json` trazia o ID da conta nas propriedades das tabelas; o
   `tools/sanitizar_dbt_docs.py` corta e confere antes de publicar.
 - Todos os commits com `348834311+gorc-supply@users.noreply.github.com` (conferido pelo `check-secrets` em todo o histórico).
-- Nenhum token gravado em disco: CLI, dbt e Power BI usam OAuth; o único token (CI, 7 dias) foi direto do prompt oculto para os secrets do GitHub. O token do Kaggle só existiu na memória da janela de download.
+- Nenhum token gravado em disco: CLI, dbt e Power BI usam OAuth. O único token (CI, 7 dias) foi direto do prompt oculto
+  para os secrets do GitHub e, depois da execução de evidência, **foi revogado no Databricks e os 3 secrets
+  (`DATABRICKS_TOKEN`, `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH`) foram apagados do GitHub** (01/12/2026).
+- Dados do M5: nenhum arquivo no repositório; o print 02 mostra só o schema da tabela raw e os documentos usam só
+  agregados ([ADR-007](docs/decisions/ADR-007-uso-dos-dados-m5.md)). O token do Kaggle só existiu na memória da janela de download.
 
 ## Decisões que tomei sozinho
 
@@ -57,23 +61,23 @@
 
 ## Pendências que dependem de você
 
-1. **Amostras de dados no repositório** (decisão, ≈ 2 min). As regras do M5 proíbem redistribuir os dados
-   ([ADR-007](docs/decisions/ADR-007-uso-dos-dados-m5.md)). Não há nenhum arquivo do M5 no repo, mas o print
-   `images/02-tabelas-raw.png` mostra 14 linhas da tabela raw e `docs/sql-explicado/` tem amostras de poucas linhas.
-   Eu considero ilustração; se você preferir o lado conservador, me peça para trocar o print 02 por um da lista de
-   tabelas sem a aba de amostra e resumir as amostras.
-2. **Verificação pelo LinkedIn na Free Edition** (opcional, ≈ 3 min). Não foi preciso: nenhuma execução bateu na cota.
+1. **Verificação pelo LinkedIn na Free Edition** (opcional, ≈ 3 min). Não foi preciso: nenhuma execução bateu na cota.
    Vale fazer se você for usar mais o workspace (o botão "Verify identity" fica no topo).
-3. **Publicar o portfólio** (≈ 15 min): revisar o README no GitHub, postar [o post em português](docs/portfolio/post-linkedin-pt.md)
+2. **Publicar o portfólio** (≈ 15 min): revisar o README no GitHub, postar [o post em português](docs/portfolio/post-linkedin-pt.md)
    (ou [em inglês](docs/portfolio/post-linkedin-en.md)) com o print 12 ou o vídeo, e atualizar o card no seu site com
    [card-site-pt.md](docs/portfolio/card-site-pt.md) / [card-site-en.md](docs/portfolio/card-site-en.md) (outro prompt).
-4. **Conta inativa** (lembrete): a Free Edition pode apagar contas sem uso por muito tempo. Se acontecer, o README tem o
+3. **Conta inativa** (lembrete): a Free Edition pode apagar contas sem uso por muito tempo. Se acontecer, o README tem o
    passo a passo para recarregar (≈ 40 min, a maior parte no download do Kaggle).
-5. **Estudo** (contínuo): começar por [estudo/README.md](estudo/README.md) e marcar em [estudo/progresso.md](estudo/progresso.md).
+4. **Estudo** (contínuo): começar por [estudo/README.md](estudo/README.md) e marcar em [estudo/progresso.md](estudo/progresso.md).
    Para ajuda, peça ao Claude no modo tutor (dicas em níveis, sem a solução).
 
-6. **Token do CI vence em 08/12/2026** (só se quiser rodar o workflow manual de novo, ≈ 3 min): gerar outro token
-   igual (escopo `sql` em "Read + Restricted query + Write") e rodar `tools/cadastrar-secrets-ci.ps1`.
+5. **Histórico do Git com as amostras antigas** (decisão, opcional). O print 02 antigo (14 linhas da tabela raw) e as
+   amostras de séries individuais saíram da versão atual, mas continuam acessíveis nos commits anteriores. Apagar do
+   histórico exige reescrevê-lo (`git filter-repo`) e forçar o push, o que muda todos os SHAs. Não fiz por ser
+   irreversível; se quiser, me peça.
+6. **Rodar o workflow manual de novo** (só se precisar, ≈ 5 min): o token foi revogado e os secrets apagados; o workflow
+   agora para no primeiro passo com a mensagem de secrets faltando. Para rodar, gerar um token novo (escopo `sql` em
+   "Read + Restricted query + Write", 7 dias), cadastrar com `tools/cadastrar-secrets-ci.ps1`, rodar e apagar depois.
 
 Limpeza local opcional: o perfil do Chrome do projeto fica em `%LOCALAPPDATA%\supply-chain-lakehouse-playwright\chrome`
 (com a sessão do Databricks); apague quando não for mais tirar prints.

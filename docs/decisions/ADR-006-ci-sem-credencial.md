@@ -31,8 +31,9 @@ O token foi gerado na interface com o escopo `sql` em **"Read + Restricted query
 leitura; escolher a opção com escrita muda a tela para "Other APIs", com o `sql` como único escopo. O dbt precisa de
 escrita para criar as tabelas. O workflow rodou uma vez com `lojas = [CA_1]`:
 [execução 46693290241](https://github.com/gorc-supply/supply-chain-lakehouse/actions/runs/46693290241), **121 OK, 0
-erros, 2 no-op (exposures), 3 min 16 s de dbt** (4 min 6 s de job). O token vale 7 dias; depois disso o workflow falha na
-autenticação até um token novo ser cadastrado com o mesmo script.
+erros, 2 no-op (exposures), 3 min 16 s de dbt** (4 min 6 s de job). Depois da execução, o token foi **revogado** no Databricks e os
+secrets `DATABRICKS_TOKEN`, `DATABRICKS_HOST` e `DATABRICKS_HTTP_PATH` foram **apagados** do GitHub. Sem eles, o workflow
+para no primeiro passo com a mensagem de secrets faltando; para rodar de novo, gerar outro token e usar o mesmo script.
 
 ## O que aprendi no caminho (registrado nos commits)
 
