@@ -1,0 +1,31 @@
+version: 2
+
+unit_tests:
+  - name: abc_xyz_classifica_quatro_series_conhecidas
+    description: >
+      Quatro séries de uma loja, três semanas completas, valores escolhidos para cair em cada faixa.
+      Valor (receita) 60, 25, 12 e 3 (total 100): participação acumulada ANTERIOR 0, 0,60, 0,85 e 0,97
+      -> A, A, B, C (limites 0,80 e 0,95). Unidades semanais: [10,10,10] CV 0 -> X; [2,18,10] CV 0,65 -> Y;
+      [0,0,30] CV 1,41 -> Z; [1,1,1] CV 0 -> X.
+    model: mart_abc_xyz
+    given:
+      - input: ref('int_m5__vendas_semanais')
+        rows:
+          - {serie_id: S1, loja_id: L1, semana_walmart: 11601, dias_na_semana: 7, unidades: 10, receita: 20}
+          - {serie_id: S1, loja_id: L1, semana_walmart: 11602, dias_na_semana: 7, unidades: 10, receita: 20}
+          - {serie_id: S1, loja_id: L1, semana_walmart: 11603, dias_na_semana: 7, unidades: 10, receita: 20}
+          - {serie_id: S2, loja_id: L1, semana_walmart: 11601, dias_na_semana: 7, unidades: 2, receita: 5}
+          - {serie_id: S2, loja_id: L1, semana_walmart: 11602, dias_na_semana: 7, unidades: 18, receita: 15}
+          - {serie_id: S2, loja_id: L1, semana_walmart: 11603, dias_na_semana: 7, unidades: 10, receita: 5}
+          - {serie_id: S3, loja_id: L1, semana_walmart: 11601, dias_na_semana: 7, unidades: 0, receita: 0}
+          - {serie_id: S3, loja_id: L1, semana_walmart: 11602, dias_na_semana: 7, unidades: 0, receita: 0}
+          - {serie_id: S3, loja_id: L1, semana_walmart: 11603, dias_na_semana: 7, unidades: 30, receita: 12}
+          - {serie_id: S4, loja_id: L1, semana_walmart: 11601, dias_na_semana: 7, unidades: 1, receita: 1}
+          - {serie_id: S4, loja_id: L1, semana_walmart: 11602, dias_na_semana: 7, unidades: 1, receita: 1}
+          - {serie_id: S4, loja_id: L1, semana_walmart: 11603, dias_na_semana: 7, unidades: 1, receita: 1}
+    expect:
+      rows:
+        - {serie_id: S1, classe_abc: A, classe_xyz: X, posicao_valor_loja: 1}
+        - {serie_id: S2, classe_abc: A, classe_xyz: Y, posicao_valor_loja: 2}
+        - {serie_id: S3, classe_abc: B, classe_xyz: Z, posicao_valor_loja: 3}
+        - {serie_id: S4, classe_abc: C, classe_xyz: X, posicao_valor_loja: 4}

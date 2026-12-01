@@ -16,8 +16,8 @@ flags:
 
 vars:
   # --- Recorte de dados (ADR-001) ---------------------------------------------------------------
-  # Estados do M5 que entram no staging. Padrão: só a Califórnia (4 lojas).
-  m5_estados: ["CA"]
+  # Estados do M5 que entram no staging. Padrão: os 3 estados (10 lojas, 30.490 séries); ver ADR-001.
+  m5_estados: ["CA", "TX", "WI"]
   # Lojas específicas (piloto). Lista vazia = todas as lojas dos estados acima.
   m5_lojas: []
   # Arquivo de vendas usado como fonte: 'validation' (até d_1913) ou 'evaluation' (até d_1941).

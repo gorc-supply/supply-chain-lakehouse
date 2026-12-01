@@ -14,7 +14,7 @@ library_path = tools/sqlfluff_libs
 
 [sqlfluff:templater:jinja:context]
 # Valores das vars só para o lint (o jinja do sqlfluff não lê o dbt_project.yml)
-m5_estados = ['CA']
+m5_estados = ['CA', 'TX', 'WI']
 m5_lojas = []
 
 [sqlfluff:indentation]

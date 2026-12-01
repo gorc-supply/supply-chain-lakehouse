@@ -1,0 +1,13 @@
+classe_abc,classe_sb,series,participacao_valor_na_classe_abc
+A,intermittent,7330,0.4945
+A,lumpy,1978,0.1395
+A,smooth,1827,0.2870
+A,erratic,740,0.0790
+B,intermittent,7314,0.7587
+B,lumpy,1945,0.2107
+B,erratic,122,0.0184
+B,smooth,78,0.0122
+C,intermittent,7507,0.8022
+C,lumpy,1641,0.1962
+C,erratic,6,0.0012
+C,smooth,2,0.0004

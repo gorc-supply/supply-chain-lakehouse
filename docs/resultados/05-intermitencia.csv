@@ -1,0 +1,9 @@
+grao,classe,series,participacao
+diario,intermittent,22151,0.7265
+diario,lumpy,5564,0.1825
+diario,smooth,1907,0.0625
+diario,erratic,868,0.0285
+semanal,smooth,15986,0.5243
+semanal,intermittent,10071,0.3303
+semanal,lumpy,2463,0.0808
+semanal,erratic,1970,0.0646

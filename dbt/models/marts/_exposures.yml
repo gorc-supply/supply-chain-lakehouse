@@ -1,0 +1,38 @@
+version: 2
+
+exposures:
+  - name: painel_power_bi_supply_chain
+    label: Painel Power BI · Supply Chain Lakehouse
+    type: dashboard
+    maturity: medium
+    url: https://github.com/gorc-supply/supply-chain-lakehouse/blob/main/powerbi/export/supply-chain-lakehouse.pdf
+    description: >
+      Relatório Power BI (PBIP, modo Import) com três páginas: visão executiva da demanda, ABC-XYZ e
+      intermitência, e eventos, SNAP e preço. Publicado no portfólio como PDF, prints e vídeo, porque o
+      "Publicar na Web" está bloqueado no meu tenant.
+    depends_on:
+      - ref('mart_demanda_semanal_categoria')
+      - ref('mart_abc_xyz')
+      - ref('mart_abc_xyz_matriz')
+      - ref('mart_intermitencia')
+      - ref('mart_sazonalidade_dia_semana')
+      - ref('mart_uplift_eventos')
+      - ref('mart_efeito_snap')
+      - ref('mart_preco_volume')
+      - ref('dim_loja')
+    owner:
+      name: Gabriel Cunha
+
+  - name: forecast_lab
+    label: Forecast Lab (próximo consumidor)
+    type: application
+    maturity: low
+    url: https://github.com/gorc-supply/supply-chain-lakehouse/blob/main/docs/contrato-forecast-lab.md
+    description: >
+      Projeto de forecast em Python + Streamlit sobre o mesmo M5. Lê o mart_forecast_input exportado em Parquet
+      por tools/exportar_forecast_input.py, conforme o contrato em docs/contrato-forecast-lab.md.
+    depends_on:
+      - ref('mart_forecast_input')
+      - ref('mart_intermitencia')
+    owner:
+      name: Gabriel Cunha

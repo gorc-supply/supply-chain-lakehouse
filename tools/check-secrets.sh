@@ -47,7 +47,8 @@ for src_name in staged tracked; do
   check "$src_name/host do workspace" "$HOST" "$src"
   check "$src_name/http path" "$HTTPPATH" "$src"
   check "$src_name/e-mail" "$EMAIL" "$src"
-  check "$src_name/GUID" "$GUID" "$src"
+  # GUIDs que o Power BI grava sozinho (lineageTag, logicalId, id de visual) são aleatórios, não identificam conta
+  check "$src_name/GUID" "$GUID" "$(printf '%s' "$src" | grep -vE 'lineageTag|logicalId|sourceLineageTag|"(id|name)": *"[0-9a-f-]{36}"' || true)"
 done
 
 # Termos literais sensíveis (host real, IDs, e-mail), só em memória.
